@@ -1,0 +1,187 @@
+/* Experimento A — Tailwind CSS v3 (build: npm run build:css → assets/app.css).
+   Layout, espaçamento e responsivo ficam nos utilitários do index.html.
+   Este arquivo guarda só o tema anos 90 que utilitário não expressa bem:
+   bevels de janela, barras de título em degradê, papel pautado, carimbo,
+   scanlines CRT, relógio fósforo e estados (painel/fim/carimbo). */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --desktop: #0b4f4a; --desktop2: #083b37;
+    --win: #c3c7cb; --win-light: #ffffff; --win-mid: #868a8e; --win-dark: #000000;
+    --title1: #000080; --title2: #0b639e; --title-ink: #ffffff;
+    --paper: #fffef2; --ink: #111111; --muted: #333333; --line: #6f7377;
+    --stamp: #8b0000; --focus: #b35c00;
+    --term: #0a0f0a; --term-ink: #33ff66;
+  }
+  body {
+    background: radial-gradient(ellipse at 50% 40%, var(--desktop) 0%, var(--desktop2) 100%);
+    color: var(--ink);
+    font-family: "Courier New", Courier, monospace;
+  }
+  /* O atributo hidden precisa vencer utilitários de display (grid/flex). */
+  [hidden] { display: none !important; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  /* Espaço para o banner fixo não cobrir o conteúdo ao rolar. */
+  body.banner-aberto { padding-bottom: 360px; }
+  @media (max-width: 560px) { body.banner-aberto { padding-bottom: 70vh; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+}
+
+@layer components {
+  /* Scanlines CRT discretas */
+  #crt {
+    position: fixed; inset: 0; pointer-events: none; z-index: 50;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.07) 0 1px, transparent 1px 3px);
+    mix-blend-mode: multiply;
+  }
+  /* Bevel de janela anos 90 (claro em cima/esquerda, escuro embaixo/direita) */
+  .bevel {
+    background: var(--win);
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+    box-shadow: inset -1px -1px var(--win-mid), inset 1px 1px #dfdfdf, 4px 4px 0 rgba(0,0,0,.35);
+  }
+  .bevel-forte { box-shadow: inset -1px -1px var(--win-mid), inset 1px 1px #dfdfdf, 6px 6px 0 rgba(0,0,0,.4); }
+  .bevel-inset {
+    border: 1px solid;
+    border-color: var(--win-mid) var(--win-light) var(--win-light) var(--win-mid);
+    padding: .1rem .6rem;
+  }
+  /* Barra de título em degradê azul */
+  .barra-titulo {
+    background: linear-gradient(90deg, var(--title1), var(--title2));
+    color: var(--title-ink);
+  }
+  .janela h1, .janela h2 {
+    margin: -1.4rem -1.6rem 1rem; padding: .45rem .7rem; font-size: 1rem;
+    text-transform: uppercase; letter-spacing: .08em;
+    background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
+  }
+  @media (max-width: 560px) {
+    .janela h1, .janela h2 { margin: -1.1rem -1rem 1rem; }
+  }
+  .objeto h2 {
+    margin: -.8rem -.8rem .7rem; padding: .35rem .6rem; font-size: .85rem;
+    letter-spacing: .03em;
+    background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
+  }
+  .objeto p { margin: .35rem 0; font-size: .95rem; line-height: 1.45; }
+  .objeto .mini { font-size: .85rem; color: var(--muted); }
+  header .titulo { letter-spacing: .04em; }
+  header .titulo::before { content: "▣ "; }
+  header .placa { font-weight: normal; font-size: .88rem; }
+  header .placa strong { color: #ffff99; }
+  header .controles { letter-spacing: .3em; font-size: .8rem; }
+  header .controles span {
+    display: inline-block; background: var(--win); color: #000; padding: 0 .45rem;
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+  }
+  /* Botão anos 90 (alvo ≥44px) */
+  .btn {
+    cursor: pointer; min-height: 44px; min-width: 44px;
+    background: var(--win); color: #000; padding: .55rem 1rem;
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+    box-shadow: inset -1px -1px var(--win-mid), inset 1px 1px #dfdfdf;
+  }
+  .btn:hover:not(:disabled) { background: #d4d8dc; }
+  .btn:active:not(:disabled) {
+    border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+    box-shadow: inset 1px 1px var(--win-mid);
+  }
+  .btn:disabled { color: #454545; text-shadow: 1px 1px 0 #fff; cursor: not-allowed; }
+  #btn-carimbar:not(:disabled), #btn-arquivar:not(:disabled) { font-weight: bold; }
+  /* Banner de privacidade: bevel + título; posição/tamanho via utilitários */
+  #banner-privacidade h2 {
+    margin: -.9rem -1.1rem .7rem; padding: .4rem .7rem; font-size: .95rem;
+    text-transform: uppercase; letter-spacing: .06em;
+    background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
+  }
+  #banner-privacidade p { margin: .45rem 0; }
+  #banner-lembrado { background: #ffffcc; border: 1px solid var(--line); padding: .35rem .6rem; }
+  #privacidade-texto {
+    background: var(--paper); padding: .8rem 1rem;
+    border: 2px solid;
+    border-color: var(--win-mid) var(--win-light) var(--win-light) var(--win-mid);
+  }
+  /* Ficha: papel pautado dentro da janela */
+  #ficha {
+    background-color: var(--paper);
+    background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(0,0,128,.05) 27px 28px);
+    border: 2px solid;
+    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
+    box-shadow: inset -1px -1px var(--win-mid), inset 1px 1px #dfdfdf, 6px 6px 0 rgba(0,0,0,.4);
+  }
+  #ficha .cabecalho { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: .6rem; margin-bottom: 1rem; }
+  #ficha .cabecalho .orgao { letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; }
+  #ficha .cabecalho .doc { font-size: 1.3rem; margin-top: .25rem; letter-spacing: .06em; font-weight: bold; text-transform: uppercase; }
+  #ficha .cabecalho .form { font-size: .72rem; color: var(--muted); margin-top: .3rem; letter-spacing: .1em; }
+  /* dt/dd são gerados por JS, sem classes utilitárias */
+  #ficha dt { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .1rem; }
+  #ficha dd { font-size: 1.02rem; border-bottom: 1px dotted var(--line); padding-bottom: .2rem; }
+  /* Carimbo de borracha */
+  #carimbo-visual {
+    position: absolute; right: 2.2rem; bottom: 5.2rem; transform: rotate(-9deg);
+    border: 4px double var(--stamp); color: var(--stamp);
+    padding: .4rem .9rem; text-transform: uppercase; letter-spacing: .14em;
+    font-size: .95rem; font-weight: bold; display: none;
+    background: rgba(255,254,242,.6); pointer-events: none; text-align: center;
+    text-shadow: 1px 0 rgba(139,0,0,.35);
+  }
+  #carimbo-visual.visivel { display: block; animation: carimbar .18s ease-out; }
+  @keyframes carimbar {
+    from { transform: rotate(-9deg) scale(1.6); opacity: 0; }
+    to { transform: rotate(-9deg) scale(1); opacity: 1; }
+  }
+  #carimbo-visual .hora { display: block; font-size: .8rem; letter-spacing: .08em; }
+  #status { color: #eaffea; text-shadow: 1px 1px 0 #000; }
+  /* Relógio fósforo verde */
+  #relogio-sala {
+    font-variant-numeric: tabular-nums;
+    display: inline-block; background: var(--term); color: var(--term-ink);
+    padding: .15rem .6rem; letter-spacing: .2em; font-size: 1.15rem;
+    border: 2px solid;
+    border-color: var(--win-mid) var(--win-light) var(--win-light) var(--win-mid);
+    text-shadow: 0 0 6px rgba(51,255,102,.8);
+  }
+  /* Painel de consulta (estado aberto/fechado) */
+  #painel { display: none; }
+  #painel.aberto { display: block; }
+  #painel h2 {
+    margin: -.9rem -1.1rem .8rem; padding: .4rem .7rem; font-size: .95rem;
+    background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
+  }
+  #painel table { border-collapse: collapse; width: 100%; font-size: .98rem; background: var(--paper); }
+  #painel th, #painel td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; }
+  #painel th { background: #000080; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .06em; }
+  /* Botões de código do quadro (gerados por JS) */
+  .codigo { display: flex; gap: .8rem; align-items: center; text-align: left; width: 100%; padding: .7rem .9rem; }
+  .codigo .sigla { font-weight: bold; letter-spacing: .08em; border: 2px solid #000; padding: .2rem .5rem; white-space: nowrap; background: var(--paper); }
+  .codigo[aria-pressed="true"] {
+    background: #ffffcc;
+    border-color: var(--win-dark) var(--win-light) var(--win-light) var(--win-dark);
+    box-shadow: inset 2px 2px var(--win-mid);
+  }
+  /* Tela final e registro JSON (terminal) */
+  #fim { display: none; }
+  #fim.visivel { display: block; }
+  #fim h2 {
+    margin: -1.6rem -1.6rem 1rem; padding: .45rem .7rem; font-size: 1rem;
+    text-transform: uppercase; letter-spacing: .08em;
+    background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
+  }
+  #eventos-json {
+    display: none; text-align: left; max-height: 320px; overflow: auto;
+    background: var(--term); color: var(--term-ink); padding: 1rem; font-size: .8rem;
+    white-space: pre-wrap; word-break: break-word;
+    border: 2px solid;
+    border-color: var(--win-mid) var(--win-light) var(--win-light) var(--win-mid);
+  }
+  #eventos-json.visivel { display: block; }
+}
