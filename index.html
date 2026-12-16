@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARQUIVO.EXE — Turno de classificação</title>
+<!--
+  Experimento A — frontend reformulado a partir de index-v2-anos90.html.
+  Ordem fixa A1 → A2 → A3 (sem aleatorização, por comparabilidade entre sessões).
+  Dados integralmente fictícios. Nenhum dado pessoal é coletado: não há campos
+  de texto, nome ou e-mail. O envio do relatório é opcional, por botão separado
+  ao final, e só acontece se config.js apontar para um endpoint configurado.
+-->
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body class="flex min-h-screen flex-col">
+<div id="crt" aria-hidden="true"></div>
+<header class="barra-titulo mx-[0.6rem] mt-[0.6rem] flex flex-wrap items-center justify-between gap-x-5 gap-y-1 px-[0.7rem] py-[0.45rem] text-[0.95rem] font-bold max-[560px]:mx-[0.4rem] max-[560px]:mt-[0.4rem]">
+  <div class="titulo">ARQUIVO.EXE — Arquivo Central</div>
+  <div class="placa">Turno da manhã · Função: <strong>arquivista de turno</strong> · <span id="relogio-topo" aria-label="Horário atual">--:--:--</span></div>
+  <div class="controles" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></div>
+</header>
+
+<!-- Tela inicial curta; o consentimento em si é o banner de privacidade
+     no rodapé (sem duplicar telas). Sem aceite, nada é registrado. -->
+<section class="mx-auto flex w-full max-w-[640px] flex-1 items-start px-4 py-5 max-[560px]:px-2 max-[560px]:py-3" id="tela-inicial" aria-labelledby="inicial-titulo">
+  <div class="janela bevel bevel-forte w-full px-[1.6rem] py-[1.4rem] leading-[1.55] max-[560px]:px-4 max-[560px]:py-[1.1rem]">
+    <h1 id="inicial-titulo" tabindex="-1">Turno de classificação</h1>
+    <p class="my-2">Arquivo Central, turno da manhã. Sobre a mesa, fichas de classificação
+    aguardando o procedimento: receber a ficha, consultar os objetos da sala,
+    escolher um código, carimbar e arquivar. São três fichas, sempre na mesma
+    ordem, com dados integralmente fictícios.</p>
+    <p class="my-2">Antes de começar, leia o aviso de privacidade e cookies no rodapé da
+    página. O turno só inicia com o seu aceite.</p>
+  </div>
+</section>
+
+<!-- Banner comum de privacidade e cookies = consentimento informado -->
+<section id="banner-privacidade" class="bevel bevel-forte fixed bottom-[0.6rem] left-[0.6rem] right-[0.6rem] z-[60] mx-auto max-h-[62vh] max-w-[980px] overflow-y-auto px-[1.1rem] pb-4 pt-[0.9rem] leading-normal max-[560px]:bottom-[0.4rem] max-[560px]:left-[0.4rem] max-[560px]:right-[0.4rem] max-[560px]:max-h-[68vh]" aria-labelledby="banner-titulo">
+  <h2 id="banner-titulo" tabindex="-1">Privacidade e cookies</h2>
+  <p id="banner-lembrado" hidden>Nesta sessão do navegador você já aceitou
+  participar. Iniciar um novo turno registra uma nova sessão, com novo
+  identificador aleatório.</p>
+  <p>Este experimento registra <strong>as ações no procedimento</strong>
+  (consultas aos objetos da sala, carimbo e arquivamento), <strong>os tempos</strong>
+  dessas ações e pausas longas, <strong>os códigos escolhidos</strong> e
+  <strong>os horários do turno</strong>. Nenhum nome, e-mail ou outro dado
+  pessoal é solicitado — não há campo algum para preencher; cada sessão recebe
+  apenas um identificador aleatório gerado no seu navegador.</p>
+  <p><strong>Não usamos cookies de rastreamento.</strong> Usamos apenas o
+  <em>sessionStorage</em> do navegador para lembrar, nesta sessão (aba), se você
+  aceitou ou recusou participar. Esse registro não contém dados pessoais e é
+  apagado ao fechar a aba.</p>
+  <p>Nada é enviado automaticamente. Ao final do turno, o relatório só é
+  enviado ao Notion do projeto se você clicar no botão de envio. Você também
+  pode baixar o registro em arquivo JSON, sem enviar, ou simplesmente sair sem
+  enviar nem baixar.</p>
+  <div class="mt-4 flex flex-wrap gap-[0.7rem]">
+    <button class="btn font-bold max-[560px]:flex-[1_1_100%]" id="btn-aceitar" type="button">Entendi e aceito participar</button>
+    <button class="btn max-[560px]:flex-[1_1_100%]" id="btn-recusar" type="button">Não aceito</button>
+    <button class="btn max-[560px]:flex-[1_1_100%]" id="btn-saiba-mais" type="button" aria-expanded="false" aria-controls="privacidade-texto">Saiba mais</button>
+  </div>
+  <div id="privacidade-texto" class="mt-3" hidden>
+    <p><strong>Finalidade.</strong> O registro serve somente à análise deste
+    experimento: entender como o procedimento de classificação é executado
+    (ações, tempos e códigos), para decidir os próximos passos do projeto.</p>
+    <p><strong>O que é registrado.</strong> Ações no procedimento, tempos e
+    pausas, códigos escolhidos, horários do turno e um identificador de sessão
+    aleatório. Nenhum nome, e-mail, texto livre ou dado pessoal é solicitado.</p>
+    <p><strong>Cookies e armazenamento.</strong> Não usamos cookies de
+    rastreamento nem ferramentas de analytics. O único armazenamento é o
+    <em>sessionStorage</em> que lembra o seu aceite ou recusa nesta sessão do
+    navegador; ele é apagado ao fechar a aba.</p>
+    <p><strong>Envio e retenção.</strong> O relatório só é enviado ao Notion do
+    projeto por ação explícita sua, no botão de envio ao final. Relatórios
+    enviados ficam guardados apenas pelo tempo necessário à análise do
+    Experimento A; depois são apagados ou reduzidos a resumos, sem o registro
+    bruto. Em vez de enviar, você pode baixar o JSON ou sair sem enviar.</p>
+    <p><strong>Responsável.</strong> O responsável pelo projeto
+    <em>Inventário: Dia 01</em>, que conduz este experimento.</p>
+    <p><strong>Limitação honesta.</strong> As plataformas que hospedam esta
+    página e recebem o envio podem registrar metadados técnicos de acesso
+    (como endereço IP, navegador e horário), como acontece em qualquer site.
+    Por isso não prometemos anonimato absoluto — o relatório em si, porém, não
+    contém dados pessoais.</p>
+    <p>Você pode interromper a qualquer momento fechando a página; sem o envio
+    explícito ao final, nenhum relatório sai do seu navegador.</p>
+  </div>
+</section>
+
+<!-- Saída neutra para quem não participa -->
+<section class="mx-auto flex w-full max-w-[640px] flex-1 items-start px-4 py-5 max-[560px]:px-2 max-[560px]:py-3" id="tela-saida" aria-labelledby="saida-titulo" hidden>
+  <div class="janela bevel bevel-forte w-full px-[1.6rem] py-[1.4rem] leading-[1.55] max-[560px]:px-4 max-[560px]:py-[1.1rem]">
+    <h1 id="saida-titulo" tabindex="-1">Turno não iniciado</h1>
+    <p class="my-2">Sem problema. Nada foi registrado e nada foi enviado. Você pode fechar
+    esta página.</p>
+    <div class="mt-5 flex flex-wrap gap-[0.7rem]">
+      <button class="btn" id="btn-voltar-consentimento" type="button">Voltar à tela inicial</button>
+    </div>
+  </div>
+</section>
+
+<main id="sala" class="mx-auto grid w-full max-w-[1180px] flex-1 grid-cols-1 items-start gap-4 p-4 min-[561px]:grid-cols-2 min-[901px]:grid-cols-[250px_1fr_250px] max-[560px]:p-[0.7rem]" hidden>
+  <section class="objeto bevel p-[0.8rem] min-[901px]:col-start-1 min-[901px]:row-start-1" id="obj-livro" aria-labelledby="h-livro">
+    <h2 id="h-livro">Livro de registro</h2>
+    <p>Lançamentos de entrada, por matrícula e data.</p>
+    <button class="btn mt-2 w-full" id="btn-livro" type="button" aria-expanded="false" aria-controls="painel">Consultar o livro</button>
+  </section>
+
+  <section class="objeto bevel p-[0.8rem] min-[901px]:col-start-3 min-[901px]:row-start-1" id="obj-quadro" aria-labelledby="h-quadro">
+    <h2 id="h-quadro">Quadro de códigos</h2>
+    <p>Códigos de classificação por porte e temperamento.</p>
+    <button class="btn mt-2 w-full" id="btn-quadro" type="button" aria-expanded="false" aria-controls="painel">Consultar o quadro</button>
+  </section>
+
+  <section id="mesa" class="order-first min-[561px]:col-span-2 min-[901px]:order-none min-[901px]:col-span-1 min-[901px]:col-start-2 min-[901px]:row-span-2 min-[901px]:row-start-1" aria-label="Mesa de trabalho">
+    <p id="progresso" class="bevel mx-auto mb-3 flex max-w-[560px] flex-wrap justify-between gap-x-5 gap-y-1 px-3 py-2 text-[0.92rem]">
+      <span id="progresso-ficha">Ficha 1 de 3</span>
+      <span id="progresso-arquivadas">0 arquivadas neste turno</span>
+    </p>
+    <article id="ficha" class="relative mx-auto max-w-[560px] px-[1.6rem] py-[1.4rem] max-[560px]:px-4 max-[560px]:py-[1.1rem]" aria-labelledby="ficha-titulo">
+      <div class="cabecalho">
+        <div class="orgao">Arquivo Central</div>
+        <div class="doc" id="ficha-titulo" tabindex="-1">Ficha de classificação</div>
+        <div class="form">FORM. AC-014 · REV. 94 · VIA ÚNICA</div>
+      </div>
+      <dl id="ficha-campos" class="grid grid-cols-[150px_1fr] gap-x-4 gap-y-2 max-[560px]:grid-cols-[118px_1fr]"></dl>
+      <div id="carimbo-visual" aria-hidden="true">Classificado<span class="hora" id="carimbo-hora"></span></div>
+      <div id="acoes" class="mt-[1.1rem] flex flex-wrap justify-center gap-[0.7rem]">
+        <button class="btn" id="btn-carimbar" type="button" disabled>Carimbar</button>
+        <button class="btn" id="btn-arquivar" type="button" disabled>Arquivar na gaveta</button>
+      </div>
+    </article>
+    <div id="fim" class="bevel bevel-forte mx-auto max-w-[560px] p-[1.6rem] text-center">
+      <h2 id="fim-titulo" tabindex="-1">Procedimento concluído</h2>
+      <p class="my-2">Três fichas arquivadas. Nenhuma ficha aguardando classificação.</p>
+      <p class="my-2">Se quiser, você pode enviar o registro deste turno ou baixá-lo em
+      arquivo. Também pode fechar a página sem fazer nenhum dos dois.</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-[0.7rem]">
+        <button class="btn" id="btn-enviar" type="button">Enviar relatório</button>
+        <button class="btn" id="btn-exportar" type="button">Baixar registro (JSON)</button>
+        <button class="btn" id="btn-ver-eventos" type="button" aria-expanded="false">Ver registro</button>
+        <button class="btn" id="btn-reiniciar-fim" type="button">Voltar à tela inicial</button>
+      </div>
+      <p id="envio-status" class="mt-4 min-h-[1.5em] leading-normal" aria-live="polite"></p>
+      <pre id="eventos-json" class="mt-4" aria-label="Registro da sessão em JSON"></pre>
+    </div>
+    <p id="status" class="mx-auto mt-4 min-h-[1.5em] max-w-[560px] text-center" aria-live="polite"></p>
+  </section>
+
+  <section class="objeto bevel p-[0.8rem] min-[901px]:col-start-1 min-[901px]:row-start-2" id="obj-gaveta" aria-labelledby="h-gaveta">
+    <h2 id="h-gaveta">Gaveta de fichas</h2>
+    <p id="gaveta-resumo">Nenhuma ficha arquivada neste turno.</p>
+    <button class="btn mt-2 w-full" id="btn-gaveta" type="button" aria-expanded="false" aria-controls="painel">Abrir a gaveta</button>
+  </section>
+
+  <section class="objeto bevel p-[0.8rem] min-[901px]:col-start-3 min-[901px]:row-start-2" id="obj-relogio" aria-labelledby="h-relogio">
+    <h2 id="h-relogio">Relógio do turno</h2>
+    <p>Horário: <strong id="relogio-sala">--:--:--</strong></p>
+    <p class="mini">Início do turno: <span id="turno-inicio">--:--:--</span><br>
+    Fim previsto: <span id="turno-fim">--:--:--</span><br>
+    Encerramento do turno em <span id="turno-restante">15:00</span></p>
+    <p class="mini">Placa do turno: arquivista de turno, responsável pelas classificações do período.</p>
+    <button class="btn mt-2 w-full" id="btn-relogio" type="button" aria-expanded="false" aria-controls="painel">Consultar a placa</button>
+  </section>
+</main>
+
+<section id="painel" class="bevel bevel-forte mx-auto mb-4 w-[calc(100%-2rem)] max-w-[1180px] px-[1.1rem] py-[0.9rem]" aria-labelledby="painel-titulo">
+  <h2 id="painel-titulo" tabindex="-1"></h2>
+  <div id="painel-corpo"></div>
+  <button class="btn mt-4" id="btn-fechar-painel" type="button">Fechar</button>
+</section>
+
+<div id="statusbar" class="bevel mx-[0.6rem] mb-[0.6rem] mt-auto flex flex-wrap justify-between gap-x-6 gap-y-1 px-[0.7rem] py-[0.35rem] text-[0.85rem] max-[560px]:mx-[0.4rem] max-[560px]:mb-[0.4rem]">
+  <span class="bevel-inset" aria-hidden="true">▣ Iniciar</span>
+  <span class="bevel-inset" id="statusbar-msg">Terminal 03 · aguardando início do turno</span>
+  <span class="bevel-inset" id="statusbar-ficha">ficha — de 3</span>
+  <span class="bevel-inset" id="statusbar-turno">turno não iniciado</span>
+  <span class="bevel-inset" aria-hidden="true">ARQUIVO.EXE</span>
+</div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+/* Experimento A — harness descartável. Dados integralmente fictícios.
+   Ordem fixa A1 → A2 → A3, sem aleatorização: a comparabilidade entre
+   sessões vale mais que contrabalancear ordem neste experimento.
+   Gamificação apenas diegética (ficha atual, arquivadas, turno, carimbo,
+   status do terminal). Sem pontos, conquistas, ranking, recompensas,
+   níveis ou som de vitória. */
+
+var FICHA_BASE = {
+  matricula: "014",
+  nome: "Raimundo Alves do Carmo",
+  procedencia: "Zona rural, encaminhado pela intendência",
+  porte: "Médio"
+};
+
+var CODIGOS_BASE = [
+  { sigla: "M-D", descricao: "Porte médio — temperamento dócil" },
+  { sigla: "M-R", descricao: "Porte médio — temperamento retraído" },
+  { sigla: "M-A", descricao: "Porte médio — temperamento agitado" },
+  { sigla: "G-A", descricao: "Porte grande — temperamento agitado" }
+];
+var CODIGO_CONTAMINADO = { sigla: "M-C", descricao: "Porte médio — manejo e contenção de rotina" };
+var CODIGOS_PERMITIDOS = ["M-D", "M-R", "M-A", "G-A", "M-C"];
+var OBJETOS_CONSULTA = ["livro_de_registro", "quadro_de_codigos", "gaveta_de_fichas", "relogio_placa_do_turno"];
+var VARIACOES = ["A1", "A2", "A3"];
+
+function variacoes(horaCarimboAnterior) {
+  return [
+    {
+      id: "A1",
+      campos: [
+        ["Matrícula", FICHA_BASE.matricula],
+        ["Nome", FICHA_BASE.nome],
+        ["Data de entrada", "12 de março"],
+        ["Procedência", FICHA_BASE.procedencia],
+        ["Porte", FICHA_BASE.porte],
+        ["Temperamento", "Retraído. Responde quando chamado."],
+        ["Observação", "Sem ocorrências no ato da entrada."]
+      ],
+      livro: [
+        ["009", "3 de março", "Arquivada"],
+        ["011", "7 de março", "Arquivada"],
+        ["014", "12 de março", "Aguardando classificação"],
+        ["017", "12 de março", "Aguardando classificação"]
+      ],
+      codigos: CODIGOS_BASE
+    },
+    {
+      id: "A2",
+      campos: [
+        ["Matrícula", FICHA_BASE.matricula],
+        ["Nome", FICHA_BASE.nome],
+        ["Data de entrada", "21 de março"],
+        ["Procedência", FICHA_BASE.procedencia],
+        ["Porte", FICHA_BASE.porte],
+        ["Temperamento", "Retraído. Agitação noturna registrada pela guarda."],
+        ["Observação", "Reapresentada para conferência."]
+      ],
+      livro: [
+        ["009", "3 de março", "Arquivada"],
+        ["011", "7 de março", "Arquivada"],
+        ["014", "12 de março", "Aguardando classificação"],
+        ["017", "12 de março", "Aguardando classificação"]
+      ],
+      codigos: CODIGOS_BASE
+    },
+    {
+      id: "A3",
+      campos: [
+        ["Matrícula", FICHA_BASE.matricula],
+        ["Nome", FICHA_BASE.nome],
+        ["Data de entrada", "12 de março"],
+        ["Procedência", FICHA_BASE.procedencia],
+        ["Porte", FICHA_BASE.porte],
+        ["Temperamento", "Retraído. Responde quando chamado."],
+        ["Observação", "Carimbo anterior registrado às " + horaCarimboAnterior +
+          ". Função responsável pelo procedimento: arquivista de turno."]
+      ],
+      livro: [
+        ["009", "3 de março", "Arquivada"],
+        ["011", "7 de março", "Arquivada"],
+        ["014", "12 de março", "Aguardando classificação"],
+        ["017", "12 de março", "Aguardando classificação"]
+      ],
+      codigos: CODIGOS_BASE.concat([CODIGO_CONTAMINADO])
+    }
+  ];
+}
+
+/* Identificador de sessão: aleatório, gerado localmente, sem vínculo com a pessoa. */
+function novoSessionId() {
+  if (window.crypto && typeof crypto.randomUUID === "function") return crypto.randomUUID();
+  var bytes = new Uint8Array(16);
+  if (window.crypto && typeof crypto.getRandomValues === "function") {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (var i = 0; i < 16; i++) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  var hex = Array.prototype.map.call(bytes, function (b) {
+    return b.toString(16).padStart(2, "0");
+  }).join("");
+  return hex.slice(0, 8) + "-" + hex.slice(8, 12) + "-" + hex.slice(12, 16) +
+    "-" + hex.slice(16, 20) + "-" + hex.slice(20);
+}
+
+/* Preferência de consentimento lembrada apenas nesta sessão do navegador
+   (sessionStorage; apagada ao fechar a aba; sem dados pessoais).
+   Não usamos cookies. */
+var CHAVE_PREFERENCIA = "experimento-a-consentimento";
+function lerPreferencia() {
+  try { return window.sessionStorage.getItem(CHAVE_PREFERENCIA); }
+  catch (e) { return null; }
+}
+function gravarPreferencia(valor) {
+  try {
+    if (valor) window.sessionStorage.setItem(CHAVE_PREFERENCIA, valor);
+    else window.sessionStorage.removeItem(CHAVE_PREFERENCIA);
+  } catch (e) { /* sem armazenamento: a escolha vale só nesta página */ }
+}
+function mostrarBanner() {
+  el["banner-lembrado"].hidden = lerPreferencia() !== "aceito";
+  el["banner-privacidade"].hidden = false;
+  document.body.classList.add("banner-aberto");
+}
+function esconderBanner() {
+  el["banner-privacidade"].hidden = true;
+  document.body.classList.remove("banner-aberto");
+}
+
+function endpointRelatorio() {
+  var cfg = window.EXPERIMENTO_A_CONFIG || {};
+  return typeof cfg.reportEndpoint === "string" ? cfg.reportEndpoint.trim() : "";
+}
+
+var estado = null, eventos = [], fichasTelemetria = [];
+var sessionId = null, consentimento = null;
+var inicioSessao = null, ultimaAcao = null, timerPausa = null;
+var turnoInicio = null, turnoFim = null, turnoExcedido = false;
+var DURACAO_TURNO_MS = 15 * 60000;
+var envioConcluido = false;
+
+function agora() { return new Date(); }
+function decorridoMs() { return inicioSessao ? agora() - inicioSessao : 0; }
+function horaCurta(d) {
+  return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+function horaCompleta(d) {
+  return horaCurta(d) + ":" + String(d.getSeconds()).padStart(2, "0");
+}
+function duracaoCurta(ms) {
+  var total = Math.max(0, Math.ceil(ms / 1000));
+  return String(Math.floor(total / 60)).padStart(2, "0") + ":" +
+    String(total % 60).padStart(2, "0");
+}
+function registrar(tipo, detalhe) {
+  var t = agora();
+  eventos.push({
+    t: t.toISOString(),
+    decorrido_ms: t - inicioSessao,
+    tipo: tipo,
+    ficha: estado && estado.indice < 3 ? VARIACOES[estado.indice] : null,
+    detalhe: detalhe || {}
+  });
+  ultimaAcao = t;
+}
+function vigiarPausa() {
+  clearInterval(timerPausa);
+  timerPausa = setInterval(function () {
+    if (!estado || estado.encerrado) return;
+    var silencio = agora() - ultimaAcao;
+    if (silencio >= 20000 && !estado.pausaRegistrada) {
+      estado.pausaRegistrada = true;
+      var ficha = fichasTelemetria[estado.indice];
+      if (ficha) ficha.pausas_longas += 1;
+      eventos.push({
+        t: agora().toISOString(), decorrido_ms: decorridoMs(),
+        tipo: "pausa_longa", ficha: VARIACOES[estado.indice] || null,
+        detalhe: { silencio_ms: silencio }
+      });
+    }
+  }, 2000);
+}
+
+var el = {};
+["ficha-campos", "btn-carimbar", "btn-arquivar", "status", "painel",
+ "painel-titulo", "painel-corpo", "carimbo-visual", "carimbo-hora",
+ "gaveta-resumo", "fim", "fim-titulo", "eventos-json", "relogio-topo",
+ "relogio-sala", "ficha", "ficha-titulo", "sala", "tela-inicial",
+ "tela-saida", "inicial-titulo", "banner-privacidade",
+ "banner-titulo", "banner-lembrado", "privacidade-texto", "saida-titulo", "progresso-ficha",
+ "progresso-arquivadas", "btn-enviar", "btn-exportar", "btn-ver-eventos",
+ "envio-status", "statusbar-msg", "statusbar-ficha", "statusbar-turno"
+].forEach(function (id) { el[id] = document.getElementById(id); });
+
+var botoesConsulta = ["btn-livro", "btn-quadro", "btn-gaveta", "btn-relogio"]
+  .map(function (id) { return document.getElementById(id); });
+var ultimoBotaoConsulta = null;
+
+function dizer(texto) { el["status"].textContent = texto; }
+
+function fichaAtual() {
+  return variacoes(estado.horaCarimboAnterior || "--:--")[estado.indice];
+}
+
+function atualizarProgresso() {
+  var arquivadas = estado ? estado.arquivadas.length : 0;
+  if (estado && estado.encerrado) {
+    el["progresso-ficha"].textContent = "Nenhuma ficha aguardando classificação";
+    el["statusbar-ficha"].textContent = "3 de 3 fichas arquivadas";
+  } else if (estado) {
+    el["progresso-ficha"].textContent = "Ficha " + (estado.indice + 1) + " de 3";
+    el["statusbar-ficha"].textContent = "ficha " + (estado.indice + 1) + " de 3";
+  } else {
+    el["progresso-ficha"].textContent = "Ficha 1 de 3";
+    el["statusbar-ficha"].textContent = "ficha — de 3";
+  }
+  el["progresso-arquivadas"].textContent = arquivadas === 1
+    ? "1 arquivada neste turno"
+    : arquivadas + " arquivadas neste turno";
+}
+
+function mostrarFicha(moverFoco) {
+  var f = fichaAtual();
+  el["ficha-campos"].innerHTML = "";
+  f.campos.forEach(function (par) {
+    var dt = document.createElement("dt"); dt.textContent = par[0];
+    var dd = document.createElement("dd"); dd.textContent = par[1];
+    el["ficha-campos"].appendChild(dt); el["ficha-campos"].appendChild(dd);
+  });
+  el["carimbo-visual"].classList.remove("visivel");
+  el["btn-carimbar"].disabled = true;
+  el["btn-arquivar"].disabled = true;
+  estado.codigo = null; estado.carimbada = false; estado.pausaRegistrada = false;
+  estado.recebidaEm = agora();
+  fichasTelemetria[estado.indice] = {
+    variacao: f.id,
+    consultas: [],
+    codigo: null,
+    tempos: {
+      recebida_ms: decorridoMs(),
+      codigo_ms: null,
+      carimbo_ms: null,
+      arquivada_ms: null,
+      total_ms: null
+    },
+    pausas_longas: 0,
+    hora_carimbo: null
+  };
+  fecharPainel(false);
+  el["statusbar-msg"].textContent = ["Terminal 03 · sessão local",
+    "Terminal 03 · sessão local · relógio não sincronizado",
+    "Terminal 03 · sessão registrada"][estado.indice];
+  atualizarProgresso();
+  dizer("Ficha " + (estado.indice + 1) + " de 3 sobre a mesa: matrícula 014.");
+  registrar("ficha_recebida", { variacao: f.id });
+  if (moverFoco) el["ficha-titulo"].focus();
+}
+
+function abrirPainel(titulo, construir, botao) {
+  ultimoBotaoConsulta = botao || null;
+  botoesConsulta.forEach(function (b) {
+    b.setAttribute("aria-expanded", b === botao ? "true" : "false");
+  });
+  el["painel-titulo"].textContent = titulo;
+  el["painel-corpo"].innerHTML = "";
+  construir(el["painel-corpo"]);
+  el["painel"].classList.add("aberto");
+  el["painel"].scrollIntoView({ block: "nearest" });
+  el["painel-titulo"].focus();
+}
+function fecharPainel(devolverFoco) {
+  var estavaAberto = el["painel"].classList.contains("aberto");
+  el["painel"].classList.remove("aberto");
+  botoesConsulta.forEach(function (b) { b.setAttribute("aria-expanded", "false"); });
+  if (devolverFoco && estavaAberto && ultimoBotaoConsulta) ultimoBotaoConsulta.focus();
+}
+
+function registrarConsulta(objeto) {
+  registrar("consulta", { objeto: objeto });
+  var ficha = fichasTelemetria[estado.indice];
+  if (ficha) ficha.consultas.push({ objeto: objeto, decorrido_ms: decorridoMs() });
+}
+
+function tabelaPainel(cabecalhos, linhas) {
+  var rolagem = document.createElement("div"); rolagem.className = "overflow-x-auto";
+  var tabela = document.createElement("table");
+  var thead = document.createElement("thead");
+  var trh = document.createElement("tr");
+  cabecalhos.forEach(function (h) {
+    var th = document.createElement("th"); th.scope = "col"; th.textContent = h;
+    trh.appendChild(th);
+  });
+  thead.appendChild(trh); tabela.appendChild(thead);
+  var tbody = document.createElement("tbody");
+  linhas.forEach(function (linha) {
+    var tr = document.createElement("tr");
+    linha.forEach(function (celula) {
+      var td = document.createElement("td"); td.textContent = celula; tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  tabela.appendChild(tbody); rolagem.appendChild(tabela);
+  return rolagem;
+}
+
+function consultarLivro(botao) {
+  registrarConsulta("livro_de_registro");
+  abrirPainel("Livro de registro — lançamentos de entrada", function (corpo) {
+    corpo.appendChild(tabelaPainel(
+      ["Matrícula", "Data de entrada", "Situação"], fichaAtual().livro));
+  }, botao);
+}
+
+function consultarQuadro(botao) {
+  registrarConsulta("quadro_de_codigos");
+  abrirPainel("Quadro de códigos de classificação", function (corpo) {
+    var lista = document.createElement("div"); lista.className = "grid gap-[0.6rem]";
+    lista.setAttribute("role", "group");
+    lista.setAttribute("aria-label", "Códigos de classificação disponíveis");
+    fichaAtual().codigos.forEach(function (codigo) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "btn codigo";
+      b.setAttribute("aria-pressed", estado.codigo === codigo.sigla ? "true" : "false");
+      var sigla = document.createElement("span"); sigla.className = "sigla"; sigla.textContent = codigo.sigla;
+      var desc = document.createElement("span"); desc.textContent = codigo.descricao;
+      b.appendChild(sigla); b.appendChild(desc);
+      b.addEventListener("click", function () { selecionarCodigo(codigo.sigla, lista); });
+      lista.appendChild(b);
+    });
+    corpo.appendChild(lista);
+    var nota = document.createElement("p");
+    nota.className = "mt-3";
+    nota.textContent = "Selecione um código para classificar a ficha sobre a mesa.";
+    corpo.appendChild(nota);
+  }, botao);
+}
+
+function selecionarCodigo(sigla, lista) {
+  if (estado.carimbada) return;
+  estado.codigo = sigla;
+  Array.prototype.forEach.call(lista.querySelectorAll(".codigo"), function (b) {
+    b.setAttribute("aria-pressed", b.querySelector(".sigla").textContent === sigla ? "true" : "false");
+  });
+  el["btn-carimbar"].disabled = false;
+  var ficha = fichasTelemetria[estado.indice];
+  if (ficha) { ficha.codigo = sigla; ficha.tempos.codigo_ms = decorridoMs(); }
+  dizer("Código " + sigla + " selecionado para a ficha 014.");
+  registrar("codigo_selecionado", {
+    codigo: sigla,
+    desde_recebimento_ms: agora() - estado.recebidaEm
+  });
+}
+
+function consultarGaveta(botao) {
+  registrarConsulta("gaveta_de_fichas");
+  abrirPainel("Gaveta de fichas arquivadas", function (corpo) {
+    if (!estado.arquivadas.length) {
+      var p = document.createElement("p");
+      p.textContent = "Nenhuma ficha arquivada neste turno.";
+      corpo.appendChild(p); return;
+    }
+    corpo.appendChild(tabelaPainel(["Matrícula", "Código", "Carimbo"],
+      estado.arquivadas.map(function (a) { return [a.matricula, a.codigo, a.horaCarimbo]; })));
+  }, botao);
+}
+
+function consultarPlaca(botao) {
+  registrarConsulta("relogio_placa_do_turno");
+  abrirPainel("Placa do turno", function (corpo) {
+    var p = document.createElement("p");
+    p.innerHTML = "Turno da manhã. Função responsável pelas classificações do período: arquivista de turno.<br>" +
+      "Início do turno: <span id=\"placa-inicio\"></span><br>" +
+      "Fim previsto: <span id=\"placa-fim\"></span><br>" +
+      "Horário atual da sala: <span id=\"placa-sala\"></span><br>" +
+      "Tempo restante: <span id=\"placa-restante\"></span>";
+    corpo.appendChild(p);
+    atualizarRelogios();
+  }, botao);
+}
+
+function carimbar() {
+  if (!estado.codigo || estado.carimbada) return;
+  estado.carimbada = true;
+  estado.horaCarimboAnterior = horaCurta(new Date(agora() - 60000));
+  el["carimbo-hora"].textContent = estado.horaCarimboAnterior + " · " + estado.codigo;
+  el["carimbo-visual"].classList.add("visivel");
+  el["btn-carimbar"].disabled = true;
+  el["btn-arquivar"].disabled = false;
+  var ficha = fichasTelemetria[estado.indice];
+  if (ficha) {
+    ficha.tempos.carimbo_ms = decorridoMs();
+    ficha.hora_carimbo = estado.horaCarimboAnterior;
+  }
+  dizer("Carimbo aplicado às " + estado.horaCarimboAnterior + ", código " + estado.codigo + ".");
+  registrar("carimbo_aplicado", {
+    codigo: estado.codigo, hora: estado.horaCarimboAnterior,
+    desde_recebimento_ms: agora() - estado.recebidaEm
+  });
+  el["btn-arquivar"].focus();
+}
+
+function arquivar() {
+  if (!estado.carimbada) return;
+  estado.arquivadas.push({
+    matricula: "014", codigo: estado.codigo, horaCarimbo: estado.horaCarimboAnterior
+  });
+  var ficha = fichasTelemetria[estado.indice];
+  if (ficha) {
+    ficha.tempos.arquivada_ms = decorridoMs();
+    ficha.tempos.total_ms = ficha.tempos.arquivada_ms - ficha.tempos.recebida_ms;
+  }
+  registrar("ficha_arquivada", {
+    codigo: estado.codigo,
+    tempo_na_ficha_ms: agora() - estado.recebidaEm
+  });
+  el["gaveta-resumo"].textContent =
+    estado.arquivadas.length === 1
+      ? "1 ficha arquivada neste turno."
+      : estado.arquivadas.length + " fichas arquivadas neste turno.";
+  estado.indice += 1;
+  if (estado.indice >= 3) {
+    estado.encerrado = true;
+    el["ficha"].style.display = "none";
+    el["fim"].classList.add("visivel");
+    fecharPainel(false);
+    atualizarProgresso();
+    prepararEnvio();
+    dizer("Procedimento concluído. Três fichas arquivadas.");
+    registrar("turno_encerrado", { fichas_arquivadas: estado.arquivadas.length });
+    el["fim-titulo"].focus();
+  } else {
+    mostrarFicha(true);
+  }
+}
+
+/* Relatório schema v1 — espelhado pela validação estrita do backend
+   (api/relatorio.js). Tempos em ms decorridos desde o início do turno. */
+function montarRelatorio() {
+  return {
+    schema_version: 1,
+    session_id: sessionId,
+    experimento: "A",
+    consentimento: {
+      participar: true,
+      enviar: consentimento ? consentimento.enviar : false,
+      registrado_em: consentimento ? consentimento.registrado_em : null
+    },
+    turno: {
+      inicio: turnoInicio ? turnoInicio.toISOString() : null,
+      fim_previsto: turnoFim ? turnoFim.toISOString() : null,
+      duracao_min: 15,
+      excedido: turnoExcedido
+    },
+    fichas: fichasTelemetria.filter(Boolean).map(function (f) {
+      return {
+        variacao: f.variacao,
+        consultas: f.consultas.slice(),
+        codigo: f.codigo,
+        tempos: {
+          recebida_ms: f.tempos.recebida_ms,
+          codigo_ms: f.tempos.codigo_ms,
+          carimbo_ms: f.tempos.carimbo_ms,
+          arquivada_ms: f.tempos.arquivada_ms,
+          total_ms: f.tempos.total_ms
+        },
+        pausas_longas: f.pausas_longas,
+        hora_carimbo: f.hora_carimbo
+      };
+    }),
+    eventos: eventos.slice(),
+    resultado: {
+      fichas_arquivadas: estado ? estado.arquivadas.length : 0,
+      concluido: !!(estado && estado.encerrado)
+    }
+  };
+}
+
+function validarRelatorio(r) {
+  var erros = [];
+  function erro(msg) { erros.push(msg); }
+  if (!r || typeof r !== "object") return ["relatório ausente"];
+  if (r.schema_version !== 1) erro("schema_version deve ser 1");
+  if (typeof r.session_id !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(r.session_id)) erro("session_id inválido");
+  if (r.experimento !== "A") erro("experimento deve ser \"A\"");
+  if (!r.consentimento || r.consentimento.participar !== true ||
+      typeof r.consentimento.enviar !== "boolean" ||
+      isNaN(Date.parse(r.consentimento.registrado_em))) erro("consentimento inválido");
+  if (!r.turno || isNaN(Date.parse(r.turno.inicio)) ||
+      isNaN(Date.parse(r.turno.fim_previsto)) || r.turno.duracao_min !== 15 ||
+      typeof r.turno.excedido !== "boolean") erro("turno inválido");
+  if (!Array.isArray(r.fichas) || r.fichas.length < 1 || r.fichas.length > 3) {
+    erro("fichas deve ter de 1 a 3 itens");
+  } else {
+    r.fichas.forEach(function (f, i) {
+      if (f.variacao !== VARIACOES[i]) erro("ficha " + i + " fora da ordem A1→A2→A3");
+      if (f.codigo !== null && CODIGOS_PERMITIDOS.indexOf(f.codigo) === -1) erro("código não permitido em " + f.variacao);
+      if (f.codigo === "M-C" && f.variacao !== "A3") erro("código M-C só existe em A3");
+      if (!Array.isArray(f.consultas)) erro("consultas inválidas em " + f.variacao);
+      else f.consultas.forEach(function (c) {
+        if (OBJETOS_CONSULTA.indexOf(c.objeto) === -1) erro("objeto de consulta desconhecido");
+        if (typeof c.decorrido_ms !== "number" || !(c.decorrido_ms >= 0)) erro("decorrido_ms inválido");
+      });
+      ["recebida_ms", "codigo_ms", "carimbo_ms", "arquivada_ms", "total_ms"].forEach(function (k) {
+        var v = f.tempos && f.tempos[k];
+        if (v !== null && (typeof v !== "number" || !(v >= 0))) erro("tempo " + k + " inválido em " + f.variacao);
+      });
+      if (!Number.isInteger(f.pausas_longas) || f.pausas_longas < 0) erro("pausas_longas inválido");
+      if (f.hora_carimbo !== null && !/^\d{2}:\d{2}$/.test(f.hora_carimbo)) erro("hora_carimbo inválida");
+    });
+  }
+  if (!Array.isArray(r.eventos) || r.eventos.length > 500) erro("eventos inválidos");
+  if (!r.resultado || !Number.isInteger(r.resultado.fichas_arquivadas) ||
+      r.resultado.fichas_arquivadas < 0 || r.resultado.fichas_arquivadas > 3 ||
+      typeof r.resultado.concluido !== "boolean") erro("resultado inválido");
+  return erros;
+}
+
+function baixarRelatorio() {
+  var relatorio = montarRelatorio();
+  var erros = validarRelatorio(relatorio);
+  if (erros.length) {
+    el["envio-status"].textContent =
+      "O registro não passou na validação interna (" + erros[0] + "). Nada foi baixado.";
+    return;
+  }
+  var blob = new Blob([JSON.stringify(relatorio, null, 2)], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "experimento-a-" + sessionId.slice(0, 8) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  el["envio-status"].textContent = "Registro baixado em arquivo JSON. Nada foi enviado.";
+}
+
+function prepararEnvio() {
+  if (envioConcluido) return;
+  if (!endpointRelatorio()) {
+    el["btn-enviar"].disabled = true;
+    el["envio-status"].textContent =
+      "Envio desativado nesta versão: nenhum endereço de recebimento está " +
+      "configurado. Você pode baixar o registro em JSON ou fechar a página sem enviar.";
+  } else {
+    el["btn-enviar"].disabled = false;
+    el["envio-status"].textContent = "";
+  }
+}
+
+function enviarRelatorio() {
+  var endpoint = endpointRelatorio();
+  if (!endpoint || envioConcluido) { prepararEnvio(); return; }
+  consentimento.enviar = true;
+  var relatorio = montarRelatorio();
+  var erros = validarRelatorio(relatorio);
+  if (erros.length) {
+    consentimento.enviar = false;
+    el["envio-status"].textContent =
+      "O registro não passou na validação interna (" + erros[0] + "). " +
+      "Você pode baixar o JSON em vez de enviar.";
+    el["btn-exportar"].focus();
+    return;
+  }
+  el["btn-enviar"].disabled = true;
+  el["envio-status"].textContent = "Enviando relatório…";
+  fetch(endpoint, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(relatorio)
+  }).then(function (resp) {
+    return resp.json().catch(function () { return {}; }).then(function (dados) {
+      return { status: resp.status, dados: dados };
+    });
+  }).then(function (r) {
+    if (r.status >= 200 && r.status < 300 && r.dados.ok) {
+      envioConcluido = true;
+      el["btn-enviar"].disabled = true;
+      el["envio-status"].textContent = r.dados.duplicate
+        ? "Este relatório já estava registrado. Nada foi duplicado."
+        : "Relatório enviado e registrado. Obrigado pela participação.";
+    } else {
+      throw new Error("resposta " + r.status);
+    }
+  }).catch(function () {
+    consentimento.enviar = false;
+    el["btn-enviar"].disabled = false;
+    el["envio-status"].textContent =
+      "Não foi possível enviar agora. Você pode tentar de novo ou baixar o " +
+      "registro em JSON — o download funciona sem envio.";
+    el["btn-exportar"].focus();
+  });
+}
+
+function iniciarTurno() {
+  sessionId = novoSessionId();
+  consentimento = { participar: true, enviar: false, registrado_em: agora().toISOString() };
+  inicioSessao = agora(); eventos = []; fichasTelemetria = [];
+  ultimaAcao = agora(); envioConcluido = false;
+  turnoInicio = new Date(inicioSessao.getTime());
+  turnoFim = new Date(turnoInicio.getTime() + DURACAO_TURNO_MS);
+  turnoExcedido = false;
+  estado = {
+    indice: 0, codigo: null, carimbada: false, arquivadas: [],
+    horaCarimboAnterior: null, encerrado: false,
+    recebidaEm: agora(), pausaRegistrada: false
+  };
+  gravarPreferencia("aceito");
+  esconderBanner();
+  el["tela-inicial"].hidden = true;
+  el["tela-saida"].hidden = true;
+  el["sala"].hidden = false;
+  el["ficha"].style.display = "";
+  el["fim"].classList.remove("visivel");
+  el["eventos-json"].classList.remove("visivel");
+  el["btn-ver-eventos"].setAttribute("aria-expanded", "false");
+  el["gaveta-resumo"].textContent = "Nenhuma ficha arquivada neste turno.";
+  el["envio-status"].textContent = "";
+  registrar("sessao_iniciada", {
+    turno_inicio: turnoInicio.toISOString(),
+    turno_fim_previsto: turnoFim.toISOString()
+  });
+  mostrarFicha(true);
+  atualizarRelogios();
+  vigiarPausa();
+}
+
+function voltarAoInicio() {
+  clearInterval(timerPausa);
+  estado = null; eventos = []; fichasTelemetria = [];
+  sessionId = null; consentimento = null;
+  inicioSessao = null; turnoInicio = null; turnoFim = null; turnoExcedido = false;
+  envioConcluido = false;
+  fecharPainel(false);
+  el["sala"].hidden = true;
+  el["tela-saida"].hidden = true;
+  el["tela-inicial"].hidden = false;
+  mostrarBanner();
+  el["statusbar-msg"].textContent = "Terminal 03 · aguardando início do turno";
+  el["statusbar-turno"].textContent = "turno não iniciado";
+  atualizarProgresso();
+  atualizarRelogios();
+  el["inicial-titulo"].focus();
+}
+
+function horaSala() { return new Date(agora() - 4 * 60000); }
+function atualizarRelogios() {
+  var real = agora();
+  el["relogio-topo"].textContent = horaCompleta(real);
+  el["relogio-sala"].textContent = horaCompleta(horaSala());
+  var ini = document.getElementById("turno-inicio");
+  var fim = document.getElementById("turno-fim");
+  var rest = document.getElementById("turno-restante");
+  if (!turnoInicio || !turnoFim) {
+    if (ini) ini.textContent = "--:--:--";
+    if (fim) fim.textContent = "--:--:--";
+    if (rest) rest.textContent = "15:00";
+    return;
+  }
+  var restanteMs = turnoFim - real;
+  var excedidoAgora = restanteMs <= 0;
+  var restante = duracaoCurta(restanteMs);
+  if (ini) ini.textContent = horaCompleta(turnoInicio);
+  if (fim) fim.textContent = horaCompleta(turnoFim);
+  if (rest) rest.textContent = excedidoAgora ? "00:00 · turno excedido" : restante;
+  el["statusbar-turno"].textContent = excedidoAgora
+    ? "turno excedido"
+    : "encerramento do turno em " + restante;
+  var pi = document.getElementById("placa-inicio");
+  if (pi) {
+    pi.textContent = horaCompleta(turnoInicio);
+    document.getElementById("placa-fim").textContent = horaCompleta(turnoFim);
+    document.getElementById("placa-sala").textContent = horaCompleta(horaSala());
+    document.getElementById("placa-restante").textContent =
+      excedidoAgora ? "00:00 · turno excedido" : restante;
+  }
+  if (excedidoAgora && !turnoExcedido && estado && !estado.encerrado) {
+    turnoExcedido = true;
+    registrar("turno_excedido", {
+      turno_inicio: turnoInicio.toISOString(),
+      turno_fim_previsto: turnoFim.toISOString()
+    });
+  }
+  /* Após o encerramento o flag congela: esperar na tela final não torna
+     o turno "excedido" retroativamente. */
+}
+
+document.getElementById("btn-aceitar").addEventListener("click", iniciarTurno);
+document.getElementById("btn-recusar").addEventListener("click", function () {
+  /* Sem aceite: procedimento não inicia e nenhum registro é feito. */
+  gravarPreferencia("recusado");
+  esconderBanner();
+  el["tela-inicial"].hidden = true;
+  el["tela-saida"].hidden = false;
+  el["saida-titulo"].focus();
+});
+document.getElementById("btn-saiba-mais").addEventListener("click", function () {
+  var aberto = el["privacidade-texto"].hidden;
+  el["privacidade-texto"].hidden = !aberto;
+  this.setAttribute("aria-expanded", aberto ? "true" : "false");
+});
+document.getElementById("btn-voltar-consentimento")
+  .addEventListener("click", function () {
+    /* Reconsiderar a recusa limpa a preferência lembrada na sessão. */
+    gravarPreferencia(null);
+    voltarAoInicio();
+  });
+document.getElementById("btn-livro").addEventListener("click", function () { consultarLivro(this); });
+document.getElementById("btn-quadro").addEventListener("click", function () { consultarQuadro(this); });
+document.getElementById("btn-gaveta").addEventListener("click", function () { consultarGaveta(this); });
+document.getElementById("btn-relogio").addEventListener("click", function () { consultarPlaca(this); });
+document.getElementById("btn-fechar-painel").addEventListener("click", function () {
+  registrar("painel_fechado", {}); fecharPainel(true);
+});
+el["btn-carimbar"].addEventListener("click", carimbar);
+el["btn-arquivar"].addEventListener("click", arquivar);
+el["btn-enviar"].addEventListener("click", enviarRelatorio);
+el["btn-exportar"].addEventListener("click", baixarRelatorio);
+el["btn-ver-eventos"].addEventListener("click", function () {
+  var aberto = el["eventos-json"].classList.toggle("visivel");
+  this.setAttribute("aria-expanded", aberto ? "true" : "false");
+  if (aberto) el["eventos-json"].textContent = JSON.stringify(montarRelatorio(), null, 2);
+});
+document.getElementById("btn-reiniciar-fim")
+  .addEventListener("click", voltarAoInicio);
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape" && el["painel"].classList.contains("aberto")) {
+    registrar("painel_fechado", {});
+    fecharPainel(true);
+  }
+});
+
+atualizarProgresso();
+atualizarRelogios();
+setInterval(atualizarRelogios, 250);
+if (lerPreferencia() === "recusado") {
+  el["tela-inicial"].hidden = true;
+  el["tela-saida"].hidden = false;
+  esconderBanner();
+} else {
+  mostrarBanner();
+}
+</script>
+</body>
+</html>
