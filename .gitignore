@@ -1,0 +1,6 @@
+node_modules/
+.env*
+!.env.example
+.vercel/
+# Screenshots de revisão ficam só locais (repo enxuto); não versionar.
+screenshots/
