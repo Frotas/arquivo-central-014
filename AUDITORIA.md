@@ -138,3 +138,29 @@ primeiro no mobile, relógio HH:MM:SS e turno real de 15 minutos.
   localmente (`crypto.randomUUID` com fallback); o backend rejeita qualquer
   campo fora do schema.
 - Dados das fichas integralmente fictícios; nenhum material real entra aqui.
+
+## Changelog — 17/12/2026: classificação → registro
+
+- **Ação central trocada**: o participante registra o indivíduo no livro
+  escolhendo a seção de destino (Fauna / Internos / Arquivo Morto; Seção de
+  Manejo surge em A3), sem certo/errado e sem feedback de acerto. Decisão
+  moral dentro do mesmo gesto, rotina única e explicável — princípios do
+  gênero de rotina narrativa (Papers, Please-like) discutidos com o autor.
+- **Ambiguidade documental**: campos que servem a dois mundos (procedência,
+  condição, manejo, admissão, baixa) em vez de metáfora entregue; sinais
+  suficientes para concluir, insuficientes para encerrar. A1 discreta, A2
+  divergente (admissão 21 × livro 12, rasura), A3 contaminada (arquivo
+  registra o arquivista). Horror é a instituição, não o indivíduo.
+- **Estética de folheto antigo**: papel envelhecido em CSS puro (manchas,
+  foxing, vinco, furos de arquivamento, bordas gastas), campos numerados
+  tipo quesitos, respostas em itálica marrom, selo genérico, ofício numerado
+  — linguagem visual inspirada em documentos de época do acervo do projeto,
+  sem copiar conteúdo, nome ou imagem de documento real. Envelhecimento
+  progride A1→A3 mantendo contraste e legibilidade.
+- **Animação de troca de documento**: folha arquivada sai deslizando
+  (450 ms) e a próxima entra sobre a mesa (450 ms); painel documental entra
+  em 250 ms. Procedimento travado só durante a transição; tempos da ficha
+  contam após a entrada. `prefers-reduced-motion`: troca instantânea.
+- **Telemetria schema v2**: `destino` e `hesitacao_registro_ms` por ficha;
+  validação cliente/backend e testes atualizados (11/11 backend, E2E
+  desktop/mobile do percurso completo). Envio automático segue desativado.
