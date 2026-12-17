@@ -7,16 +7,17 @@ import {
 } from "../api/relatorio.js";
 
 function relatorioValido(extra = {}) {
-  const ficha = (variacao, codigo, base) => ({
+  const ficha = (variacao, destino, base) => ({
     variacao,
     consultas: [
       { objeto: "livro_de_registro", decorrido_ms: base + 1000 },
-      { objeto: "quadro_de_codigos", decorrido_ms: base + 2000 },
+      { objeto: "quadro_de_secoes", decorrido_ms: base + 2000 },
     ],
-    codigo,
+    destino,
     tempos: {
       recebida_ms: base,
-      codigo_ms: base + 3000,
+      destino_ms: base + 3000,
+      hesitacao_registro_ms: 3000,
       carimbo_ms: base + 4000,
       arquivada_ms: base + 5000,
       total_ms: 5000,
@@ -25,7 +26,7 @@ function relatorioValido(extra = {}) {
     hora_carimbo: "09:41",
   });
   return {
-    schema_version: 1,
+    schema_version: 2,
     session_id: "123e4567-e89b-42d3-a456-426614174000",
     experimento: "A",
     consentimento: {
@@ -37,10 +38,10 @@ function relatorioValido(extra = {}) {
       fim_previsto: "2026-12-16T23:15:00.000Z",
       duracao_min: 15, excedido: false,
     },
-    fichas: [ficha("A1", "M-R", 0), ficha("A2", "M-A", 10000), ficha("A3", "M-C", 20000)],
+    fichas: [ficha("A1", "secao_de_internos", 0), ficha("A2", "secao_de_fauna", 10000), ficha("A3", "secao_de_manejo", 20000)],
     eventos: [
       { t: "2026-12-16T23:00:00.000Z", decorrido_ms: 0, tipo: "sessao_iniciada", ficha: null, detalhe: {} },
-      { t: "2026-12-16T23:00:05.000Z", decorrido_ms: 5000, tipo: "ficha_arquivada", ficha: "A1", detalhe: { codigo: "M-R", tempo_na_ficha_ms: 5000 } },
+      { t: "2026-12-16T23:00:05.000Z", decorrido_ms: 5000, tipo: "ficha_arquivada", ficha: "A1", detalhe: { destino: "secao_de_internos", tempo_na_ficha_ms: 5000 } },
     ],
     resultado: { fichas_arquivadas: 3, concluido: true },
     ...extra,
@@ -109,7 +110,7 @@ test("payload válido cria página via data source (preferencial)", async () => 
   assert.equal(props["Concluído"].checkbox, true);
   assert.equal(props["Fichas arquivadas"].number, 3);
   assert.equal(props["Turno excedido"].checkbox, false);
-  assert.equal(props["Códigos"].rich_text[0].text.content, "A1:M-R A2:M-A A3:M-C");
+  assert.equal(props["Códigos"].rich_text[0].text.content, "A1:secao_de_internos A2:secao_de_fauna A3:secao_de_manejo");
   assert.ok(props["Recebido em"].date.start);
   // Corpo: code blocks com JSON completo, cada um ≤2000 chars
   const blocos = chamadas[1].corpo.children;
@@ -156,7 +157,7 @@ test("payload inválido retorna 400 sem chamar o Notion", async () => {
   const { fetchImpl, chamadas } = mockFetch();
   const handler = createHandler({ fetchImpl, env: ENV_DS });
   const res = mockRes();
-  await handler(reqPost({ schema_version: 2 }), res);
+  await handler(reqPost({ schema_version: 1 }), res);
   assert.equal(res.statusCode, 400);
   assert.equal(res.body.ok, false);
   assert.equal(chamadas.length, 0);
@@ -222,7 +223,7 @@ test("payload acima do limite retorna 413", async () => {
   assert.equal(res.statusCode, 413);
 });
 
-test("validateReport: ordem fixa, M-C só em A3, enums e tipos", () => {
+test("validateReport: ordem fixa, secao_de_manejo só em A3, enums e tipos", () => {
   assert.deepEqual(validateReport(relatorioValido()), []);
 
   const foraDeOrdem = relatorioValido();
@@ -231,12 +232,12 @@ test("validateReport: ordem fixa, M-C só em A3, enums e tipos", () => {
   assert.ok(validateReport(foraDeOrdem).length > 0);
 
   const mcCedo = relatorioValido();
-  mcCedo.fichas[0].codigo = "M-C";
-  assert.ok(validateReport(mcCedo).some((e) => e.includes("M-C")));
+  mcCedo.fichas[0].destino = "secao_de_manejo";
+  assert.ok(validateReport(mcCedo).some((e) => e.includes("secao_de_manejo")));
 
-  const codigoRuim = relatorioValido();
-  codigoRuim.fichas[1].codigo = "X-X";
-  assert.ok(validateReport(codigoRuim).length > 0);
+  const destinoRuim = relatorioValido();
+  destinoRuim.fichas[1].destino = "X-X";
+  assert.ok(validateReport(destinoRuim).length > 0);
 
   const semConsentimento = relatorioValido();
   semConsentimento.consentimento.participar = false;
