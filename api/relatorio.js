@@ -1,6 +1,6 @@
 // Experimento A — função serverless (Vercel, Node, sem dependências).
 //
-// Recebe o relatório schema v1 do frontend, valida estritamente e grava uma
+// Recebe o relatório schema v2 do frontend, valida estritamente e grava uma
 // página no database do Notion configurado. Idempotente por session_id:
 // reenviar o mesmo relatório não cria página duplicada.
 //
@@ -29,28 +29,28 @@ const TOP_KEYS = new Set([
 const CONSENTIMENTO_KEYS = new Set(["participar", "enviar", "registrado_em"]);
 const TURNO_KEYS = new Set(["inicio", "fim_previsto", "duracao_min", "excedido"]);
 const FICHA_KEYS = new Set([
-  "variacao", "consultas", "codigo", "tempos", "pausas_longas", "hora_carimbo",
+  "variacao", "consultas", "destino", "tempos", "pausas_longas", "hora_carimbo",
 ]);
 const CONSULTA_KEYS = new Set(["objeto", "decorrido_ms"]);
 const TEMPOS_KEYS = new Set([
-  "recebida_ms", "codigo_ms", "carimbo_ms", "arquivada_ms", "total_ms",
+  "recebida_ms", "destino_ms", "hesitacao_registro_ms", "carimbo_ms", "arquivada_ms", "total_ms",
 ]);
 const EVENTO_KEYS = new Set(["t", "decorrido_ms", "tipo", "ficha", "detalhe"]);
 const DETALHE_KEYS = new Set([
-  "objeto", "codigo", "hora", "variacao", "fichas_arquivadas",
+  "objeto", "destino", "hora", "variacao", "fichas_arquivadas",
   "desde_recebimento_ms", "tempo_na_ficha_ms", "silencio_ms",
   "turno_inicio", "turno_fim_previsto",
 ]);
 const RESULTADO_KEYS = new Set(["fichas_arquivadas", "concluido"]);
 
 const VARIACOES = ["A1", "A2", "A3"];
-const CODIGOS_PERMITIDOS = new Set(["M-D", "M-R", "M-A", "G-A", "M-C"]);
+const DESTINOS_PERMITIDOS = new Set(["secao_de_fauna", "secao_de_internos", "arquivo_morto", "secao_de_manejo"]);
 const OBJETOS_CONSULTA = new Set([
-  "livro_de_registro", "quadro_de_codigos",
+  "livro_de_registro", "quadro_de_secoes",
   "gaveta_de_fichas", "relogio_placa_do_turno",
 ]);
 const TIPOS_EVENTO = new Set([
-  "sessao_iniciada", "ficha_recebida", "consulta", "codigo_selecionado",
+  "sessao_iniciada", "ficha_recebida", "consulta", "destino_selecionado",
   "carimbo_aplicado", "ficha_arquivada", "pausa_longa", "painel_fechado",
   "turno_excedido", "turno_encerrado",
 ]);
@@ -69,7 +69,7 @@ function isTempoMs(v) {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= MAX_TEMPO_MS;
 }
 
-// Validação estrita do schema v1. Retorna lista de erros (vazia = válido).
+// Validação estrita do schema v2. Retorna lista de erros (vazia = válido).
 // Chaves desconhecidas em qualquer nível são rejeitadas — em particular,
 // nenhum campo pessoal extra (nome, e-mail, texto livre) entra no relatório.
 export function validateReport(r) {
@@ -83,7 +83,7 @@ export function validateReport(r) {
   }
   if (erros.length) return erros;
 
-  if (r.schema_version !== 1) erro("schema_version deve ser 1");
+  if (r.schema_version !== 2) erro("schema_version deve ser 2");
   if (typeof r.session_id !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(r.session_id)) {
     erro("session_id inválido");
   }
@@ -118,10 +118,10 @@ export function validateReport(r) {
       for (const k of unknownKeys(f, FICHA_KEYS)) erro(`${onde}: chave desconhecida: ${k}`);
       // Ordem fixa A1 → A2 → A3, sem aleatorização (comparabilidade).
       if (f.variacao !== VARIACOES[i]) erro(`${onde}.variacao deve ser ${VARIACOES[i]}`);
-      if (f.codigo !== null && !CODIGOS_PERMITIDOS.has(f.codigo)) {
-        erro(`${onde}.codigo não permitido`);
+      if (f.destino !== null && !DESTINOS_PERMITIDOS.has(f.destino)) {
+        erro(`${onde}.destino não permitido`);
       }
-      if (f.codigo === "M-C" && f.variacao !== "A3") erro(`${onde}: M-C só existe em A3`);
+      if (f.destino === "secao_de_manejo" && f.variacao !== "A3") erro(`${onde}: secao_de_manejo só existe em A3`);
 
       if (!Array.isArray(f.consultas) || f.consultas.length > 200) {
         erro(`${onde}.consultas deve ser lista de até 200 itens`);
@@ -242,8 +242,8 @@ export function notionTarget(env = process.env) {
 export function buildNotionPage(report, parent, recebidoEm = new Date()) {
   if (typeof parent === "string") parent = { database_id: parent };
   const curto = report.session_id.slice(0, 8);
-  const codigos = report.fichas
-    .map((f) => `${f.variacao}:${f.codigo ?? "sem-codigo"}`)
+  const destinos = report.fichas
+    .map((f) => `${f.variacao}:${f.destino ?? "sem-destino"}`)
     .join(" ");
   const json = JSON.stringify(report, null, 2);
   return {
@@ -255,7 +255,7 @@ export function buildNotionPage(report, parent, recebidoEm = new Date()) {
       "Concluído": { checkbox: report.resultado.concluido },
       "Fichas arquivadas": { number: report.resultado.fichas_arquivadas },
       "Turno excedido": { checkbox: report.turno.excedido },
-      "Códigos": { rich_text: richText(codigos) },
+      "Códigos": { rich_text: richText(destinos) },
       "Recebido em": { date: { start: recebidoEm.toISOString() } },
     },
     children: chunkText(json).map((parte) => ({
