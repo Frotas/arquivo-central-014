@@ -110,28 +110,104 @@
     border: 2px solid;
     border-color: var(--win-mid) var(--win-light) var(--win-light) var(--win-mid);
   }
-  /* Ficha: papel pautado dentro da janela */
+  /* Ficha: folheto/documento antigo — papel envelhecido só em CSS,
+     sem imagem externa. Envelhecimento progride A1→A2→A3 sem
+     comprometer contraste nem esconder a divergência documental. */
   #ficha {
-    background-color: var(--paper);
-    background-image: repeating-linear-gradient(0deg, transparent 0 27px, rgba(0,0,128,.05) 27px 28px);
-    border: 2px solid;
-    border-color: var(--win-light) var(--win-dark) var(--win-dark) var(--win-light);
-    box-shadow: inset -1px -1px var(--win-mid), inset 1px 1px #dfdfdf, 6px 6px 0 rgba(0,0,0,.4);
+    --papel: #f3e9c8; --tinta: #1a1710;
+    color: var(--tinta);
+    background-color: var(--papel);
+    background-image:
+      radial-gradient(ellipse 90px 46px at 88% 8%, rgba(146,104,44,.20), transparent 70%),
+      radial-gradient(circle 3px at 12% 82%, rgba(120,82,30,.35) 98%, transparent),
+      radial-gradient(circle 2px at 78% 64%, rgba(120,82,30,.30) 98%, transparent),
+      radial-gradient(circle 2px at 30% 18%, rgba(120,82,30,.25) 98%, transparent),
+      linear-gradient(97deg, transparent 49.6%, rgba(90,64,28,.10) 50%, transparent 50.6%),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(70,52,20,.10) 27px 28px),
+      repeating-linear-gradient(90deg, rgba(120,90,40,.025) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #f7efD2, #efe0b4 55%, #e9d69c);
+    border: 1px solid #8a6d35;
+    border-radius: 2px 7px 3px 9px / 6px 2px 8px 3px;
+    box-shadow: inset 0 0 42px rgba(122,86,30,.28), inset 0 0 4px rgba(90,64,28,.35), 6px 6px 0 rgba(0,0,0,.4);
+    overflow: hidden;
   }
-  #ficha .cabecalho { text-align: center; border-bottom: 3px double var(--ink); padding-bottom: .6rem; margin-bottom: 1rem; }
+  /* Furos de arquivamento */
+  #ficha::before {
+    content: ""; position: absolute; left: .28rem; top: 18%; width: 12px; height: 62%;
+    background:
+      radial-gradient(circle 6px at 50% 4%, #0b4f4a 96%, rgba(90,64,28,.55) 100%),
+      radial-gradient(circle 6px at 50% 96%, #0b4f4a 96%, rgba(90,64,28,.55) 100%);
+    pointer-events: none;
+  }
+  /* Mancha de umidade no canto inferior */
+  #ficha::after {
+    content: ""; position: absolute; right: -34px; bottom: -46px; width: 150px; height: 120px;
+    background: radial-gradient(ellipse at center, transparent 52%, rgba(146,104,44,.16) 72%, rgba(110,76,28,.28) 78%, transparent 82%);
+    pointer-events: none;
+  }
+  #ficha[data-variacao="A2"] {
+    background-image:
+      radial-gradient(ellipse 120px 60px at 84% 12%, rgba(146,104,44,.26), transparent 70%),
+      radial-gradient(circle 3px at 18% 74%, rgba(120,82,30,.4) 98%, transparent),
+      radial-gradient(circle 2px at 66% 30%, rgba(120,82,30,.35) 98%, transparent),
+      radial-gradient(circle 2px at 40% 88%, rgba(120,82,30,.3) 98%, transparent),
+      linear-gradient(88deg, transparent 49.5%, rgba(90,64,28,.14) 50%, transparent 50.7%),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(70,52,20,.11) 27px 28px),
+      repeating-linear-gradient(90deg, rgba(120,90,40,.03) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #f4e8c4, #ecd9a6 55%, #e3cd8d);
+  }
+  /* Rasura/correção à mão no campo divergente da A2 */
+  #ficha[data-variacao="A2"] dd[data-campo="Admissão"] {
+    position: relative; font-weight: bold;
+    text-decoration: underline wavy rgba(90,30,20,.65) 1.5px;
+    text-underline-offset: 4px;
+  }
+  #ficha[data-variacao="A2"] dd[data-campo="Admissão"]::after {
+    content: "confere?"; position: absolute; right: .2rem; top: -0.9rem;
+    font-family: "Segoe Script", "Comic Sans MS", cursive; font-size: .78rem;
+    color: rgba(70,40,90,.85); transform: rotate(-4deg); pointer-events: none;
+  }
+  #ficha[data-variacao="A3"] {
+    background-image:
+      radial-gradient(ellipse 150px 80px at 80% 10%, rgba(146,104,44,.34), transparent 70%),
+      radial-gradient(ellipse 110px 70px at 10% 90%, rgba(146,104,44,.28), transparent 70%),
+      radial-gradient(circle 3px at 22% 66%, rgba(110,74,26,.45) 98%, transparent),
+      radial-gradient(circle 2px at 58% 22%, rgba(110,74,26,.4) 98%, transparent),
+      radial-gradient(circle 2px at 84% 78%, rgba(110,74,26,.38) 98%, transparent),
+      radial-gradient(circle 2px at 36% 42%, rgba(110,74,26,.3) 98%, transparent),
+      linear-gradient(93deg, transparent 49.4%, rgba(90,64,28,.18) 50%, transparent 50.8%),
+      linear-gradient(4deg, transparent 63.6%, rgba(90,64,28,.12) 64%, transparent 64.6%),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(70,52,20,.12) 27px 28px),
+      repeating-linear-gradient(90deg, rgba(120,90,40,.035) 0 2px, transparent 2px 5px),
+      linear-gradient(160deg, #f0dfae, #e6cf92 55%, #dbc07c);
+    box-shadow: inset 0 0 58px rgba(122,86,30,.38), inset 0 0 4px rgba(90,64,28,.45), 6px 6px 0 rgba(0,0,0,.4);
+  }
+  #ficha { font-family: Georgia, "Times New Roman", serif; }
+  #ficha .cabecalho { position: relative; text-align: center; border-bottom: 3px double var(--tinta); padding-bottom: .6rem; margin-bottom: 1rem; }
   #ficha .cabecalho .orgao { letter-spacing: .18em; text-transform: uppercase; font-size: .8rem; }
-  #ficha .cabecalho .doc { font-size: 1.3rem; margin-top: .25rem; letter-spacing: .06em; font-weight: bold; text-transform: uppercase; }
-  #ficha .cabecalho .form { font-size: .72rem; color: var(--muted); margin-top: .3rem; letter-spacing: .1em; }
-  /* dt/dd são gerados por JS, sem classes utilitárias */
-  #ficha dt { color: var(--muted); font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .1rem; }
-  #ficha dd { font-size: 1.02rem; border-bottom: 1px dotted var(--line); padding-bottom: .2rem; }
+  #ficha .cabecalho .selo {
+    position: absolute; right: .2rem; top: -.2rem; width: 46px; height: 46px;
+    border: 2px double rgba(90,64,28,.75); border-radius: 50%;
+    display: grid; place-items: center; font-size: .8rem; letter-spacing: .12em;
+    color: rgba(74,52,20,.85); transform: rotate(8deg);
+    background: radial-gradient(circle, rgba(190,150,80,.20), transparent 70%);
+  }
+  #ficha .cabecalho .doc { font-size: 1.45rem; margin-top: .25rem; letter-spacing: .06em; font-weight: bold; text-transform: uppercase; text-shadow: .6px 0 rgba(26,23,16,.45); }
+  #ficha .cabecalho .form { font-size: .72rem; color: #4a3d22; margin-top: .3rem; letter-spacing: .1em; }
+  /* dt/dd são gerados por JS, sem classes utilitárias.
+     Tinta de máquina de escrever: escura o bastante para contraste. */
+  #ficha-campos { counter-reset: quesito; padding-left: .9rem; }
+  #ficha .cabecalho { margin-left: .9rem; }
+  #ficha dt { color: #4a3d22; font-variant: small-caps; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; padding-top: .1rem; }
+  #ficha dt::before { counter-increment: quesito; content: counter(quesito) "º "; font-variant: normal; }
+  #ficha dd { font-size: 1.06rem; font-style: italic; color: #3d2410; border-bottom: 1px dotted rgba(90,64,28,.65); padding-bottom: .2rem; text-shadow: .4px 0 rgba(26,23,16,.35); }
   /* Carimbo de borracha */
   #carimbo-visual {
     position: absolute; right: 2.2rem; bottom: 5.2rem; transform: rotate(-9deg);
     border: 4px double var(--stamp); color: var(--stamp);
     padding: .4rem .9rem; text-transform: uppercase; letter-spacing: .14em;
     font-size: .95rem; font-weight: bold; display: none;
-    background: rgba(255,254,242,.6); pointer-events: none; text-align: center;
+    background: rgba(243,233,200,.55); pointer-events: none; text-align: center;
     text-shadow: 1px 0 rgba(139,0,0,.35);
   }
   #carimbo-visual.visivel { display: block; animation: carimbar .18s ease-out; }
@@ -140,6 +216,21 @@
     to { transform: rotate(-9deg) scale(1); opacity: 1; }
   }
   #carimbo-visual .hora { display: block; font-size: .8rem; letter-spacing: .08em; }
+  /* Troca de documento: folha arquivada sai, próxima entra sobre a mesa */
+  #ficha.saindo { animation: folha-sai .45s ease-in forwards; }
+  #ficha.entrando { animation: folha-entra .45s ease-out; }
+  @keyframes folha-sai {
+    to { transform: translateY(56px) rotate(-2.5deg); opacity: 0; }
+  }
+  @keyframes folha-entra {
+    from { transform: translateY(-34px) rotate(1.6deg); opacity: 0; }
+    to { transform: translateY(0) rotate(0); opacity: 1; }
+  }
+  #painel.aberto { animation: painel-entra .25s ease-out; }
+  @keyframes painel-entra {
+    from { transform: translateY(10px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
   #status { color: #eaffea; text-shadow: 1px 1px 0 #000; }
   /* Relógio fósforo verde */
   #relogio-sala {
@@ -157,7 +248,7 @@
     margin: -.9rem -1.1rem .8rem; padding: .4rem .7rem; font-size: .95rem;
     background: linear-gradient(90deg, var(--title1), var(--title2)); color: var(--title-ink);
   }
-  #painel table { border-collapse: collapse; width: 100%; font-size: .98rem; background: var(--paper); }
+  #painel table { border-collapse: collapse; width: 100%; font-size: .98rem; color: #1a1710; background: linear-gradient(160deg,#f5ebc9,#ecdcab); box-shadow: inset 0 0 30px rgba(122,86,30,.25); }
   #painel th, #painel td { border: 1px solid var(--line); padding: .45rem .6rem; text-align: left; }
   #painel th { background: #000080; color: #fff; text-transform: uppercase; font-size: .8rem; letter-spacing: .06em; }
   /* Botões de código do quadro (gerados por JS) */
