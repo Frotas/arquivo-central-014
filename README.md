@@ -1,7 +1,8 @@
 # Arquivo Central 014 — Experimento A
 
-Harness web do Experimento A: procedimento de classificação de fichas
-(receber → conferir → escolher código → carimbar → arquivar) em três
+Harness web do Experimento A: procedimento de registro de fichas
+(conferir → consultar → registrar no livro escolhendo a seção de destino →
+carimbar → arquivar) em três
 variações fixas **A1 → A2 → A3**, dados integralmente fictícios, tema anos 90.
 Frontend estático + função serverless que grava o relatório (opcional, só com
 ação explícita do participante) numa database do Notion.
@@ -15,7 +16,7 @@ existir depois de configurar a Vercel (abaixo) e preencher o endpoint.
 
 | Peça | Onde | Papel |
 |---|---|---|
-| Frontend | `index.html` (JS inline) + `config.js` | Banner de consentimento, sala, telemetria schema v1, envio/download |
+| Frontend | `index.html` (JS inline) + `config.js` | Banner de consentimento, sala, telemetria schema v2, envio/download |
 | CSS | `assets/app.css` (commitado) | Tailwind CSS **v3.4.17** compilado — utilitários no HTML, tema anos 90 em `src/input.css`. Sem CDN em runtime |
 | Backend | `api/relatorio.js` (Vercel, Node, zero dependências) | Valida o schema, idempotência por `session_id`, cria página no Notion |
 | Testes | `test/relatorio.test.js` (`node --test`, fetch mockado) | Criação, duplicado, inválido, sem env, campo pessoal extra, CORS, data source × database |
@@ -49,8 +50,8 @@ npm test           # testes do backend
 **Frontend:** https://frotas.github.io/arquivo-central-014/
 **Repositório:** https://github.com/Frotas/arquivo-central-014
 
-O GitHub Pages publica a branch `main` pelo workflow
-`.github/workflows/pages.yml` (Source: GitHub Actions) a cada push.
+O GitHub Pages publica a branch `main` direto da raiz
+(Source: Deploy from a branch), sem workflow.
 Só arquivos versionados entram no artifact: `node_modules/`,
 `screenshots/` e `.env*` estão no `.gitignore` e não são versionados.
 Origem para CORS: `https://frotas.github.io`, sem caminho.
@@ -92,15 +93,15 @@ O envio de relatório continua desativado (`reportEndpoint` vazio em
    };
    ```
 
-2. Commit + novo push na `main` (o Pages republica sozinho pelo workflow).
+2. Commit + novo push na `main` (o Pages republica sozinho da branch).
    Só a partir daí o botão "Enviar relatório" fica habilitado; até lá o
    participante só baixa o JSON ou sai sem enviar.
 
-## Schema do relatório (v1)
+## Schema do relatório (v2)
 
 ```jsonc
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "session_id": "uuid aleatório gerado no navegador",
   "experimento": "A",
   "consentimento": { "participar": true, "enviar": false, "registrado_em": "ISO 8601" },
@@ -109,9 +110,10 @@ O envio de relatório continua desativado (`reportEndpoint` vazio em
     {
       "variacao": "A1",
       "consultas": [{ "objeto": "livro_de_registro", "decorrido_ms": 1234 }],
-      "codigo": "M-R",               // M-D | M-R | M-A | G-A | M-C (M-C só em A3) | null
+      "destino": "secao_de_internos", // secao_de_fauna | secao_de_internos | arquivo_morto | secao_de_manejo (só em A3) | null
       "tempos": {                    // ms desde o início do turno
-        "recebida_ms": 0, "codigo_ms": 0, "carimbo_ms": 0,
+        "recebida_ms": 0, "destino_ms": 0, "hesitacao_registro_ms": 0,
+        "carimbo_ms": 0,
         "arquivada_ms": 0, "total_ms": 0
       },
       "pausas_longas": 0,            // silêncios ≥20s nesta ficha
@@ -130,12 +132,20 @@ O backend valida estritamente: tipos, tamanhos, enums, ordem das variações e
 nome/e-mail). Payload máximo de 64 KB. Reenviar o mesmo `session_id` retorna
 `{ok:true, duplicate:true}` sem criar página nova.
 
+## Limites do experimento
+
+Este harness testa compreensão do procedimento e progressão inicial em três
+fichas. Não é o jogo completo, não valida repetição nem duração longa, e os
+documentos exibidos são integralmente fictícios — linguagem visual de época,
+sem reprodução de documento histórico nem dado de pessoa real. A escolha da
+seção de destino não tem certo/errado: o sistema aceita e registra.
+
 ## Consentimento e privacidade
 
 - O banner de privacidade/cookies no rodapé **é** o consentimento: sem
   "Entendi e aceito participar" o procedimento não inicia e nenhum registro
   é feito. "Não aceito" leva a uma tela de saída neutra.
-- Coletado: ações no procedimento, tempos e pausas, códigos escolhidos,
+- Coletado: ações no procedimento, tempos e pausas, destinos escolhidos,
   horários do turno e um `session_id` aleatório. **Nenhum nome, e-mail ou
   dado pessoal é solicitado** — não há campos de texto.
 - **Não usamos cookies de rastreamento** nem analytics. O único
