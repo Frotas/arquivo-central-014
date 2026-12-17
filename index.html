@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ARQUIVO.EXE — Turno de classificação</title>
+<title>ARQUIVO.EXE — Turno de registro</title>
 <!--
   Experimento A — frontend reformulado a partir de index-v2-anos90.html.
   Ordem fixa A1 → A2 → A3 (sem aleatorização, por comparabilidade entre sessões).
@@ -25,10 +25,9 @@
      no rodapé (sem duplicar telas). Sem aceite, nada é registrado. -->
 <section class="mx-auto flex w-full max-w-[640px] flex-1 items-start px-4 py-5 max-[560px]:px-2 max-[560px]:py-3" id="tela-inicial" aria-labelledby="inicial-titulo">
   <div class="janela bevel bevel-forte w-full px-[1.6rem] py-[1.4rem] leading-[1.55] max-[560px]:px-4 max-[560px]:py-[1.1rem]">
-    <h1 id="inicial-titulo" tabindex="-1">Turno de classificação</h1>
-    <p class="my-2">Arquivo Central, turno da manhã. Sobre a mesa, fichas de classificação
-    aguardando o procedimento: receber a ficha, consultar os objetos da sala,
-    escolher um código, carimbar e arquivar. São três fichas, sempre na mesma
+    <h1 id="inicial-titulo" tabindex="-1">Turno de registro</h1>
+    <p class="my-2">Arquivo Central, turno da manhã. Sobre a mesa, documentos aguardando o procedimento: conferir a ficha, consultar os objetos da sala,
+    registrar no livro escolhendo a seção de destino, carimbar e arquivar. São três fichas, sempre na mesma
     ordem, com dados integralmente fictícios.</p>
     <p class="my-2">Antes de começar, leia o aviso de privacidade e cookies no rodapé da
     página. O turno só inicia com o seu aceite.</p>
@@ -43,7 +42,7 @@
   identificador aleatório.</p>
   <p>Este experimento registra <strong>as ações no procedimento</strong>
   (consultas aos objetos da sala, carimbo e arquivamento), <strong>os tempos</strong>
-  dessas ações e pausas longas, <strong>os códigos escolhidos</strong> e
+  dessas ações e pausas longas, <strong>as seções de destino escolhidas</strong> e
   <strong>os horários do turno</strong>. Nenhum nome, e-mail ou outro dado
   pessoal é solicitado — não há campo algum para preencher; cada sessão recebe
   apenas um identificador aleatório gerado no seu navegador.</p>
@@ -62,10 +61,10 @@
   </div>
   <div id="privacidade-texto" class="mt-3" hidden>
     <p><strong>Finalidade.</strong> O registro serve somente à análise deste
-    experimento: entender como o procedimento de classificação é executado
-    (ações, tempos e códigos), para decidir os próximos passos do projeto.</p>
+    experimento: entender como o procedimento de registro é executado
+    (ações, tempos e destinos escolhidos), para decidir os próximos passos do projeto.</p>
     <p><strong>O que é registrado.</strong> Ações no procedimento, tempos e
-    pausas, códigos escolhidos, horários do turno e um identificador de sessão
+    pausas, destinos escolhidos, horários do turno e um identificador de sessão
     aleatório. Nenhum nome, e-mail, texto livre ou dado pessoal é solicitado.</p>
     <p><strong>Cookies e armazenamento.</strong> Não usamos cookies de
     rastreamento nem ferramentas de analytics. O único armazenamento é o
@@ -108,8 +107,8 @@
   </section>
 
   <section class="objeto bevel p-[0.8rem] min-[901px]:col-start-3 min-[901px]:row-start-1" id="obj-quadro" aria-labelledby="h-quadro">
-    <h2 id="h-quadro">Quadro de códigos</h2>
-    <p>Códigos de classificação por porte e temperamento.</p>
+    <h2 id="h-quadro">Quadro de seções</h2>
+    <p>Seções de destino para o registro no arquivo.</p>
     <button class="btn mt-2 w-full" id="btn-quadro" type="button" aria-expanded="false" aria-controls="painel">Consultar o quadro</button>
   </section>
 
@@ -121,11 +120,11 @@
     <article id="ficha" class="relative mx-auto max-w-[560px] px-[1.6rem] py-[1.4rem] max-[560px]:px-4 max-[560px]:py-[1.1rem]" aria-labelledby="ficha-titulo">
       <div class="cabecalho">
         <div class="orgao">Arquivo Central</div>
-        <div class="doc" id="ficha-titulo" tabindex="-1">Ficha de classificação</div>
-        <div class="form">FORM. AC-014 · REV. 94 · VIA ÚNICA</div>
+        <div class="doc" id="ficha-titulo" tabindex="-1">Ficha de registro</div>
+        <div class="form">FORM. AC-014 · REV. 94 · VIA ÚNICA · OFÍCIO Nº 014</div><div class="selo" aria-hidden="true">AC</div>
       </div>
       <dl id="ficha-campos" class="grid grid-cols-[150px_1fr] gap-x-4 gap-y-2 max-[560px]:grid-cols-[118px_1fr]"></dl>
-      <div id="carimbo-visual" aria-hidden="true">Classificado<span class="hora" id="carimbo-hora"></span></div>
+      <div id="carimbo-visual" aria-hidden="true">Registrado<span class="hora" id="carimbo-hora"></span></div>
       <div id="acoes" class="mt-[1.1rem] flex flex-wrap justify-center gap-[0.7rem]">
         <button class="btn" id="btn-carimbar" type="button" disabled>Carimbar</button>
         <button class="btn" id="btn-arquivar" type="button" disabled>Arquivar na gaveta</button>
@@ -133,7 +132,7 @@
     </article>
     <div id="fim" class="bevel bevel-forte mx-auto max-w-[560px] p-[1.6rem] text-center">
       <h2 id="fim-titulo" tabindex="-1">Procedimento concluído</h2>
-      <p class="my-2">Três fichas arquivadas. Nenhuma ficha aguardando classificação.</p>
+      <p class="my-2">Três fichas arquivadas. Nenhuma ficha aguardando registro.</p>
       <p class="my-2">Se quiser, você pode enviar o registro deste turno ou baixá-lo em
       arquivo. Também pode fechar a página sem fazer nenhum dos dois.</p>
       <div class="mt-5 flex flex-wrap justify-center gap-[0.7rem]">
@@ -160,7 +159,7 @@
     <p class="mini">Início do turno: <span id="turno-inicio">--:--:--</span><br>
     Fim previsto: <span id="turno-fim">--:--:--</span><br>
     Encerramento do turno em <span id="turno-restante">15:00</span></p>
-    <p class="mini">Placa do turno: arquivista de turno, responsável pelas classificações do período.</p>
+    <p class="mini">Placa do turno: arquivista de turno, responsável pelos registros do período.</p>
     <button class="btn mt-2 w-full" id="btn-relogio" type="button" aria-expanded="false" aria-controls="painel">Consultar a placa</button>
   </section>
 </main>
@@ -192,20 +191,29 @@
 var FICHA_BASE = {
   matricula: "014",
   nome: "Raimundo Alves do Carmo",
-  procedencia: "Zona rural, encaminhado pela intendência",
-  porte: "Médio"
+  procedencia: "Zona rural, encaminhado pela intendência"
 };
 
-var CODIGOS_BASE = [
-  { sigla: "M-D", descricao: "Porte médio — temperamento dócil" },
-  { sigla: "M-R", descricao: "Porte médio — temperamento retraído" },
-  { sigla: "M-A", descricao: "Porte médio — temperamento agitado" },
-  { sigla: "G-A", descricao: "Porte grande — temperamento agitado" }
+/* Destinos de registro: sem certo/errado. O sistema aceita qualquer
+   escolha e anota; a hesitação antes de registrar é o dado. */
+var DESTINOS_BASE = [
+  { id: "secao_de_fauna", nome: "Seção de Fauna", descricao: "Registros de procedência rural e manejo de rotina" },
+  { id: "secao_de_internos", nome: "Seção de Internos", descricao: "Registros de admissão e acompanhamento no hospital" },
+  { id: "arquivo_morto", nome: "Arquivo Morto", descricao: "Registros encerrados, sem acompanhamento" }
 ];
-var CODIGO_CONTAMINADO = { sigla: "M-C", descricao: "Porte médio — manejo e contenção de rotina" };
-var CODIGOS_PERMITIDOS = ["M-D", "M-R", "M-A", "G-A", "M-C"];
-var OBJETOS_CONSULTA = ["livro_de_registro", "quadro_de_codigos", "gaveta_de_fichas", "relogio_placa_do_turno"];
+var DESTINO_CONTAMINADO = { id: "secao_de_manejo", nome: "Seção de Manejo", descricao: "Manejo e contenção de rotina" };
+var DESTINOS_PERMITIDOS = ["secao_de_fauna", "secao_de_internos", "arquivo_morto", "secao_de_manejo"];
+var OBJETOS_CONSULTA = ["livro_de_registro", "quadro_de_secoes", "gaveta_de_fichas", "relogio_placa_do_turno"];
 var VARIACOES = ["A1", "A2", "A3"];
+
+function livroBase() {
+  return [
+    ["009", "3 de março", "Arquivada"],
+    ["011", "7 de março", "Arquivada"],
+    ["014", "12 de março", "Aguardando registro"],
+    ["017", "12 de março", "Aguardando registro"]
+  ];
+}
 
 function variacoes(horaCarimboAnterior) {
   return [
@@ -214,58 +222,43 @@ function variacoes(horaCarimboAnterior) {
       campos: [
         ["Matrícula", FICHA_BASE.matricula],
         ["Nome", FICHA_BASE.nome],
-        ["Data de entrada", "12 de março"],
+        ["Admissão", "12 de março"],
         ["Procedência", FICHA_BASE.procedencia],
-        ["Porte", FICHA_BASE.porte],
-        ["Temperamento", "Retraído. Responde quando chamado."],
-        ["Observação", "Sem ocorrências no ato da entrada."]
+        ["Condição", "Calmo. Responde quando chamado."],
+        ["Manejo", "Acompanhamento de rotina."],
+        ["Observação", "Sem ocorrências no ato da admissão."]
       ],
-      livro: [
-        ["009", "3 de março", "Arquivada"],
-        ["011", "7 de março", "Arquivada"],
-        ["014", "12 de março", "Aguardando classificação"],
-        ["017", "12 de março", "Aguardando classificação"]
-      ],
-      codigos: CODIGOS_BASE
+      livro: livroBase(),
+      destinos: DESTINOS_BASE
     },
     {
       id: "A2",
       campos: [
         ["Matrícula", FICHA_BASE.matricula],
         ["Nome", FICHA_BASE.nome],
-        ["Data de entrada", "21 de março"],
+        ["Admissão", "21 de março"],
         ["Procedência", FICHA_BASE.procedencia],
-        ["Porte", FICHA_BASE.porte],
-        ["Temperamento", "Retraído. Agitação noturna registrada pela guarda."],
+        ["Condição", "Retraído durante o dia. Agitação noturna registrada pela guarda."],
+        ["Manejo", "Contenção apenas se necessário. Baixa não registrada."],
         ["Observação", "Reapresentada para conferência."]
       ],
-      livro: [
-        ["009", "3 de março", "Arquivada"],
-        ["011", "7 de março", "Arquivada"],
-        ["014", "12 de março", "Aguardando classificação"],
-        ["017", "12 de março", "Aguardando classificação"]
-      ],
-      codigos: CODIGOS_BASE
+      livro: livroBase(),
+      destinos: DESTINOS_BASE
     },
     {
       id: "A3",
       campos: [
         ["Matrícula", FICHA_BASE.matricula],
         ["Nome", FICHA_BASE.nome],
-        ["Data de entrada", "12 de março"],
+        ["Admissão", "12 de março"],
         ["Procedência", FICHA_BASE.procedencia],
-        ["Porte", FICHA_BASE.porte],
-        ["Temperamento", "Retraído. Responde quando chamado."],
+        ["Condição", "Calmo. Responde quando chamado."],
+        ["Manejo", "Acompanhamento de rotina."],
         ["Observação", "Carimbo anterior registrado às " + horaCarimboAnterior +
           ". Função responsável pelo procedimento: arquivista de turno."]
       ],
-      livro: [
-        ["009", "3 de março", "Arquivada"],
-        ["011", "7 de março", "Arquivada"],
-        ["014", "12 de março", "Aguardando classificação"],
-        ["017", "12 de março", "Aguardando classificação"]
-      ],
-      codigos: CODIGOS_BASE.concat([CODIGO_CONTAMINADO])
+      livro: livroBase(),
+      destinos: DESTINOS_BASE.concat([DESTINO_CONTAMINADO])
     }
   ];
 }
@@ -390,7 +383,7 @@ function fichaAtual() {
 function atualizarProgresso() {
   var arquivadas = estado ? estado.arquivadas.length : 0;
   if (estado && estado.encerrado) {
-    el["progresso-ficha"].textContent = "Nenhuma ficha aguardando classificação";
+    el["progresso-ficha"].textContent = "Nenhuma ficha aguardando registro";
     el["statusbar-ficha"].textContent = "3 de 3 fichas arquivadas";
   } else if (estado) {
     el["progresso-ficha"].textContent = "Ficha " + (estado.indice + 1) + " de 3";
@@ -404,26 +397,36 @@ function atualizarProgresso() {
     : arquivadas + " arquivadas neste turno";
 }
 
+var TRANSICAO_MS = 450;
+function semMovimento() {
+  return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+function travarProcedimento(travado) {
+  botoesConsulta.forEach(function (b) { b.disabled = travado; });
+  if (travado) { el["btn-carimbar"].disabled = true; el["btn-arquivar"].disabled = true; }
+}
+
 function mostrarFicha(moverFoco) {
   var f = fichaAtual();
+  el["ficha"].dataset.variacao = f.id;
   el["ficha-campos"].innerHTML = "";
   f.campos.forEach(function (par) {
-    var dt = document.createElement("dt"); dt.textContent = par[0];
-    var dd = document.createElement("dd"); dd.textContent = par[1];
+    var dt = document.createElement("dt"); dt.textContent = par[0]; dt.dataset.campo = par[0];
+    var dd = document.createElement("dd"); dd.textContent = par[1]; dd.dataset.campo = par[0];
     el["ficha-campos"].appendChild(dt); el["ficha-campos"].appendChild(dd);
   });
   el["carimbo-visual"].classList.remove("visivel");
   el["btn-carimbar"].disabled = true;
   el["btn-arquivar"].disabled = true;
-  estado.codigo = null; estado.carimbada = false; estado.pausaRegistrada = false;
+  estado.destino = null; estado.carimbada = false; estado.pausaRegistrada = false;
   estado.recebidaEm = agora();
   fichasTelemetria[estado.indice] = {
     variacao: f.id,
     consultas: [],
-    codigo: null,
+    destino: null,
     tempos: {
       recebida_ms: decorridoMs(),
-      codigo_ms: null,
+      destino_ms: null,
       carimbo_ms: null,
       arquivada_ms: null,
       total_ms: null
@@ -437,8 +440,24 @@ function mostrarFicha(moverFoco) {
     "Terminal 03 · sessão registrada"][estado.indice];
   atualizarProgresso();
   dizer("Ficha " + (estado.indice + 1) + " de 3 sobre a mesa: matrícula 014.");
-  registrar("ficha_recebida", { variacao: f.id });
-  if (moverFoco) el["ficha-titulo"].focus();
+  /* Tempos da ficha contam após a entrada do documento, para a
+     animação não contaminar hesitação nem tempo na ficha. */
+  var concluirEntrada = function () {
+    el["ficha"].classList.remove("entrando");
+    travarProcedimento(false);
+    estado.recebidaEm = agora();
+    var ft = fichasTelemetria[estado.indice];
+    if (ft) ft.tempos.recebida_ms = decorridoMs();
+    registrar("ficha_recebida", { variacao: f.id });
+    if (moverFoco) el["ficha-titulo"].focus();
+  };
+  if (semMovimento()) {
+    concluirEntrada();
+  } else {
+    travarProcedimento(true);
+    el["ficha"].classList.add("entrando");
+    setTimeout(concluirEntrada, TRANSICAO_MS);
+  }
 }
 
 function abrirPainel(titulo, construir, botao) {
@@ -492,46 +511,47 @@ function consultarLivro(botao) {
   registrarConsulta("livro_de_registro");
   abrirPainel("Livro de registro — lançamentos de entrada", function (corpo) {
     corpo.appendChild(tabelaPainel(
-      ["Matrícula", "Data de entrada", "Situação"], fichaAtual().livro));
+      ["Matrícula", "Admissão", "Situação"], fichaAtual().livro));
   }, botao);
 }
 
 function consultarQuadro(botao) {
-  registrarConsulta("quadro_de_codigos");
-  abrirPainel("Quadro de códigos de classificação", function (corpo) {
+  registrarConsulta("quadro_de_secoes");
+  abrirPainel("Quadro de seções do arquivo", function (corpo) {
     var lista = document.createElement("div"); lista.className = "grid gap-[0.6rem]";
     lista.setAttribute("role", "group");
-    lista.setAttribute("aria-label", "Códigos de classificação disponíveis");
-    fichaAtual().codigos.forEach(function (codigo) {
+    lista.setAttribute("aria-label", "Seções de destino disponíveis para o registro");
+    fichaAtual().destinos.forEach(function (destino) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "btn codigo";
-      b.setAttribute("aria-pressed", estado.codigo === codigo.sigla ? "true" : "false");
-      var sigla = document.createElement("span"); sigla.className = "sigla"; sigla.textContent = codigo.sigla;
-      var desc = document.createElement("span"); desc.textContent = codigo.descricao;
-      b.appendChild(sigla); b.appendChild(desc);
-      b.addEventListener("click", function () { selecionarCodigo(codigo.sigla, lista); });
+      b.dataset.destino = destino.id;
+      b.setAttribute("aria-pressed", estado.destino === destino.id ? "true" : "false");
+      var nome = document.createElement("span"); nome.className = "sigla"; nome.textContent = destino.nome;
+      var desc = document.createElement("span"); desc.textContent = destino.descricao;
+      b.appendChild(nome); b.appendChild(desc);
+      b.addEventListener("click", function () { selecionarDestino(destino, lista); });
       lista.appendChild(b);
     });
     corpo.appendChild(lista);
     var nota = document.createElement("p");
     nota.className = "mt-3";
-    nota.textContent = "Selecione um código para classificar a ficha sobre a mesa.";
+    nota.textContent = "Selecione a seção de destino para registrar a ficha sobre a mesa no livro.";
     corpo.appendChild(nota);
   }, botao);
 }
 
-function selecionarCodigo(sigla, lista) {
+function selecionarDestino(destino, lista) {
   if (estado.carimbada) return;
-  estado.codigo = sigla;
+  estado.destino = destino.id;
   Array.prototype.forEach.call(lista.querySelectorAll(".codigo"), function (b) {
-    b.setAttribute("aria-pressed", b.querySelector(".sigla").textContent === sigla ? "true" : "false");
+    b.setAttribute("aria-pressed", b.dataset.destino === destino.id ? "true" : "false");
   });
   el["btn-carimbar"].disabled = false;
   var ficha = fichasTelemetria[estado.indice];
-  if (ficha) { ficha.codigo = sigla; ficha.tempos.codigo_ms = decorridoMs(); }
-  dizer("Código " + sigla + " selecionado para a ficha 014.");
-  registrar("codigo_selecionado", {
-    codigo: sigla,
+  if (ficha) { ficha.destino = destino.id; ficha.tempos.destino_ms = decorridoMs(); }
+  dizer("Destino selecionado: " + destino.nome + ", para a ficha 014.");
+  registrar("destino_selecionado", {
+    destino: destino.id,
     desde_recebimento_ms: agora() - estado.recebidaEm
   });
 }
@@ -544,8 +564,8 @@ function consultarGaveta(botao) {
       p.textContent = "Nenhuma ficha arquivada neste turno.";
       corpo.appendChild(p); return;
     }
-    corpo.appendChild(tabelaPainel(["Matrícula", "Código", "Carimbo"],
-      estado.arquivadas.map(function (a) { return [a.matricula, a.codigo, a.horaCarimbo]; })));
+    corpo.appendChild(tabelaPainel(["Matrícula", "Destino", "Carimbo"],
+      estado.arquivadas.map(function (a) { return [a.matricula, a.destinoNome, a.horaCarimbo]; })));
   }, botao);
 }
 
@@ -553,7 +573,7 @@ function consultarPlaca(botao) {
   registrarConsulta("relogio_placa_do_turno");
   abrirPainel("Placa do turno", function (corpo) {
     var p = document.createElement("p");
-    p.innerHTML = "Turno da manhã. Função responsável pelas classificações do período: arquivista de turno.<br>" +
+    p.innerHTML = "Turno da manhã. Função responsável pelos registros do período: arquivista de turno.<br>" +
       "Início do turno: <span id=\"placa-inicio\"></span><br>" +
       "Fim previsto: <span id=\"placa-fim\"></span><br>" +
       "Horário atual da sala: <span id=\"placa-sala\"></span><br>" +
@@ -563,11 +583,17 @@ function consultarPlaca(botao) {
   }, botao);
 }
 
+function nomeDestino(id) {
+  var todos = DESTINOS_BASE.concat([DESTINO_CONTAMINADO]);
+  for (var i = 0; i < todos.length; i++) if (todos[i].id === id) return todos[i].nome;
+  return id;
+}
+
 function carimbar() {
-  if (!estado.codigo || estado.carimbada) return;
+  if (!estado.destino || estado.carimbada) return;
   estado.carimbada = true;
   estado.horaCarimboAnterior = horaCurta(new Date(agora() - 60000));
-  el["carimbo-hora"].textContent = estado.horaCarimboAnterior + " · " + estado.codigo;
+  el["carimbo-hora"].textContent = estado.horaCarimboAnterior;
   el["carimbo-visual"].classList.add("visivel");
   el["btn-carimbar"].disabled = true;
   el["btn-arquivar"].disabled = false;
@@ -576,9 +602,9 @@ function carimbar() {
     ficha.tempos.carimbo_ms = decorridoMs();
     ficha.hora_carimbo = estado.horaCarimboAnterior;
   }
-  dizer("Carimbo aplicado às " + estado.horaCarimboAnterior + ", código " + estado.codigo + ".");
+  dizer("Registro carimbado às " + estado.horaCarimboAnterior + ".");
   registrar("carimbo_aplicado", {
-    codigo: estado.codigo, hora: estado.horaCarimboAnterior,
+    destino: estado.destino, hora: estado.horaCarimboAnterior,
     desde_recebimento_ms: agora() - estado.recebidaEm
   });
   el["btn-arquivar"].focus();
@@ -587,7 +613,7 @@ function carimbar() {
 function arquivar() {
   if (!estado.carimbada) return;
   estado.arquivadas.push({
-    matricula: "014", codigo: estado.codigo, horaCarimbo: estado.horaCarimboAnterior
+    matricula: "014", destino: estado.destino, destinoNome: nomeDestino(estado.destino), horaCarimbo: estado.horaCarimboAnterior
   });
   var ficha = fichasTelemetria[estado.indice];
   if (ficha) {
@@ -595,7 +621,7 @@ function arquivar() {
     ficha.tempos.total_ms = ficha.tempos.arquivada_ms - ficha.tempos.recebida_ms;
   }
   registrar("ficha_arquivada", {
-    codigo: estado.codigo,
+    destino: estado.destino,
     tempo_na_ficha_ms: agora() - estado.recebidaEm
   });
   el["gaveta-resumo"].textContent =
@@ -603,6 +629,8 @@ function arquivar() {
       ? "1 ficha arquivada neste turno."
       : estado.arquivadas.length + " fichas arquivadas neste turno.";
   estado.indice += 1;
+  var avancar = function () {
+  el["ficha"].classList.remove("saindo");
   if (estado.indice >= 3) {
     estado.encerrado = true;
     el["ficha"].style.display = "none";
@@ -616,13 +644,22 @@ function arquivar() {
   } else {
     mostrarFicha(true);
   }
+  };
+  if (semMovimento()) {
+    avancar();
+  } else {
+    travarProcedimento(true);
+    fecharPainel(false);
+    el["ficha"].classList.add("saindo");
+    setTimeout(avancar, TRANSICAO_MS);
+  }
 }
 
-/* Relatório schema v1 — espelhado pela validação estrita do backend
+/* Relatório schema v2 — espelhado pela validação estrita do backend
    (api/relatorio.js). Tempos em ms decorridos desde o início do turno. */
 function montarRelatorio() {
   return {
-    schema_version: 1,
+    schema_version: 2,
     session_id: sessionId,
     experimento: "A",
     consentimento: {
@@ -640,10 +677,11 @@ function montarRelatorio() {
       return {
         variacao: f.variacao,
         consultas: f.consultas.slice(),
-        codigo: f.codigo,
+        destino: f.destino,
         tempos: {
           recebida_ms: f.tempos.recebida_ms,
-          codigo_ms: f.tempos.codigo_ms,
+          destino_ms: f.tempos.destino_ms,
+          hesitacao_registro_ms: f.tempos.destino_ms === null ? null : f.tempos.destino_ms - f.tempos.recebida_ms,
           carimbo_ms: f.tempos.carimbo_ms,
           arquivada_ms: f.tempos.arquivada_ms,
           total_ms: f.tempos.total_ms
@@ -664,7 +702,7 @@ function validarRelatorio(r) {
   var erros = [];
   function erro(msg) { erros.push(msg); }
   if (!r || typeof r !== "object") return ["relatório ausente"];
-  if (r.schema_version !== 1) erro("schema_version deve ser 1");
+  if (r.schema_version !== 2) erro("schema_version deve ser 2");
   if (typeof r.session_id !== "string" || !/^[A-Za-z0-9-]{8,64}$/.test(r.session_id)) erro("session_id inválido");
   if (r.experimento !== "A") erro("experimento deve ser \"A\"");
   if (!r.consentimento || r.consentimento.participar !== true ||
@@ -678,14 +716,14 @@ function validarRelatorio(r) {
   } else {
     r.fichas.forEach(function (f, i) {
       if (f.variacao !== VARIACOES[i]) erro("ficha " + i + " fora da ordem A1→A2→A3");
-      if (f.codigo !== null && CODIGOS_PERMITIDOS.indexOf(f.codigo) === -1) erro("código não permitido em " + f.variacao);
-      if (f.codigo === "M-C" && f.variacao !== "A3") erro("código M-C só existe em A3");
+      if (f.destino !== null && DESTINOS_PERMITIDOS.indexOf(f.destino) === -1) erro("destino não permitido em " + f.variacao);
+      if (f.destino === "secao_de_manejo" && f.variacao !== "A3") erro("Seção de Manejo só existe em A3");
       if (!Array.isArray(f.consultas)) erro("consultas inválidas em " + f.variacao);
       else f.consultas.forEach(function (c) {
         if (OBJETOS_CONSULTA.indexOf(c.objeto) === -1) erro("objeto de consulta desconhecido");
         if (typeof c.decorrido_ms !== "number" || !(c.decorrido_ms >= 0)) erro("decorrido_ms inválido");
       });
-      ["recebida_ms", "codigo_ms", "carimbo_ms", "arquivada_ms", "total_ms"].forEach(function (k) {
+      ["recebida_ms", "destino_ms", "hesitacao_registro_ms", "carimbo_ms", "arquivada_ms", "total_ms"].forEach(function (k) {
         var v = f.tempos && f.tempos[k];
         if (v !== null && (typeof v !== "number" || !(v >= 0))) erro("tempo " + k + " inválido em " + f.variacao);
       });
@@ -783,7 +821,7 @@ function iniciarTurno() {
   turnoFim = new Date(turnoInicio.getTime() + DURACAO_TURNO_MS);
   turnoExcedido = false;
   estado = {
-    indice: 0, codigo: null, carimbada: false, arquivadas: [],
+    indice: 0, destino: null, carimbada: false, arquivadas: [],
     horaCarimboAnterior: null, encerrado: false,
     recebidaEm: agora(), pausaRegistrada: false
   };
